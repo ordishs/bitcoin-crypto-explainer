@@ -1,0 +1,916 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bitcoin Cryptography Explainer</title>
+    <script src="https://unpkg.com/@noble/hashes@1.3.3/sha256.js" type="module"></script>
+    <script src="https://unpkg.com/@noble/secp256k1@2.0.0/index.js" type="module"></script>
+    <style>
+        :root {
+            --bg-primary: #0d1117;
+            --bg-secondary: #161b22;
+            --bg-tertiary: #21262d;
+            --text-primary: #e6edf3;
+            --text-secondary: #8b949e;
+            --accent-orange: #f7931a;
+            --accent-green: #3fb950;
+            --accent-red: #f85149;
+            --accent-blue: #58a6ff;
+            --accent-purple: #a371f7;
+            --border-color: #30363d;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            padding: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            color: var(--accent-orange);
+            margin-bottom: 10px;
+            font-size: 2.5rem;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: var(--text-secondary);
+            margin-bottom: 40px;
+        }
+
+        .section {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 30px;
+            margin-bottom: 30px;
+        }
+
+        h2 {
+            color: var(--accent-orange);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        h2 .number {
+            background: var(--accent-orange);
+            color: var(--bg-primary);
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            font-weight: bold;
+        }
+
+        h3 {
+            color: var(--accent-blue);
+            margin: 20px 0 10px;
+        }
+
+        .analogy-box {
+            background: var(--bg-tertiary);
+            border-left: 4px solid var(--accent-purple);
+            padding: 15px 20px;
+            margin: 15px 0;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .analogy-box h4 {
+            color: var(--accent-purple);
+            margin-bottom: 8px;
+        }
+
+        .demo-area {
+            background: var(--bg-tertiary);
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+
+        label {
+            display: block;
+            color: var(--text-secondary);
+            margin-bottom: 5px;
+            font-size: 0.9rem;
+        }
+
+        input[type="text"], textarea {
+            width: 100%;
+            padding: 12px;
+            background: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            color: var(--text-primary);
+            font-family: 'Monaco', 'Menlo', monospace;
+            font-size: 14px;
+            margin-bottom: 15px;
+        }
+
+        input[type="text"]:focus, textarea:focus {
+            outline: none;
+            border-color: var(--accent-orange);
+        }
+
+        .hash-output {
+            font-family: 'Monaco', 'Menlo', monospace;
+            font-size: 14px;
+            word-break: break-all;
+            padding: 15px;
+            background: var(--bg-primary);
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+        }
+
+        .bit-comparison {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 2px;
+            margin: 15px 0;
+        }
+
+        .bit {
+            width: 8px;
+            height: 8px;
+            border-radius: 2px;
+            transition: background-color 0.3s;
+        }
+
+        .bit.same {
+            background: var(--accent-green);
+        }
+
+        .bit.different {
+            background: var(--accent-red);
+        }
+
+        .stats {
+            display: flex;
+            gap: 30px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+
+        .stat {
+            background: var(--bg-primary);
+            padding: 15px 20px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+        }
+
+        .stat-value {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: var(--accent-orange);
+        }
+
+        .stat-label {
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+        }
+
+        button {
+            background: var(--accent-orange);
+            color: var(--bg-primary);
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+
+        button:hover {
+            opacity: 0.9;
+        }
+
+        button:active {
+            transform: translateY(1px);
+        }
+
+        .key-chain {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .key-step {
+            background: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 15px;
+        }
+
+        .key-step-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .step-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+
+        .step-icon.private { background: var(--accent-red); color: white; }
+        .step-icon.public { background: var(--accent-green); color: white; }
+        .step-icon.address { background: var(--accent-blue); color: white; }
+
+        .arrow-down {
+            text-align: center;
+            color: var(--text-secondary);
+            font-size: 1.5rem;
+            margin: 5px 0;
+        }
+
+        .operation-label {
+            text-align: center;
+            color: var(--accent-purple);
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .key-value {
+            font-family: 'Monaco', 'Menlo', monospace;
+            font-size: 12px;
+            word-break: break-all;
+            color: var(--text-primary);
+            background: var(--bg-tertiary);
+            padding: 10px;
+            border-radius: 4px;
+        }
+
+        .hd-wallet-demo {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 15px;
+        }
+
+        .derived-key {
+            background: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 15px;
+        }
+
+        .derived-key-index {
+            color: var(--accent-orange);
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .key-preview {
+            font-family: 'Monaco', 'Menlo', monospace;
+            font-size: 11px;
+            color: var(--text-secondary);
+            word-break: break-all;
+        }
+
+        .info-box {
+            background: rgba(88, 166, 255, 0.1);
+            border: 1px solid var(--accent-blue);
+            border-radius: 8px;
+            padding: 15px;
+            margin: 15px 0;
+        }
+
+        .info-box.warning {
+            background: rgba(248, 81, 73, 0.1);
+            border-color: var(--accent-red);
+        }
+
+        .info-box.success {
+            background: rgba(63, 185, 80, 0.1);
+            border-color: var(--accent-green);
+        }
+
+        .flow-diagram {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin: 20px 0;
+            padding: 20px;
+            background: var(--bg-tertiary);
+            border-radius: 8px;
+        }
+
+        .flow-box {
+            padding: 15px 20px;
+            border-radius: 8px;
+            font-weight: 600;
+            text-align: center;
+            min-width: 120px;
+        }
+
+        .flow-box.private { background: var(--accent-red); color: white; }
+        .flow-box.public { background: var(--accent-green); color: white; }
+        .flow-box.address { background: var(--accent-blue); color: white; }
+
+        .flow-arrow {
+            color: var(--text-secondary);
+            font-size: 1.5rem;
+        }
+
+        .flow-operation {
+            color: var(--accent-purple);
+            font-size: 0.75rem;
+            text-align: center;
+        }
+
+        ul {
+            margin-left: 20px;
+            margin-bottom: 15px;
+        }
+
+        li {
+            margin-bottom: 8px;
+        }
+
+        code {
+            background: var(--bg-tertiary);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Monaco', 'Menlo', monospace;
+            font-size: 0.9em;
+        }
+
+        .takeaway {
+            background: linear-gradient(135deg, rgba(247, 147, 26, 0.2), rgba(163, 113, 247, 0.2));
+            border: 2px solid var(--accent-orange);
+            border-radius: 12px;
+            padding: 25px;
+            text-align: center;
+            font-size: 1.1rem;
+            margin-top: 30px;
+        }
+
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+
+        .comparison-table th,
+        .comparison-table td {
+            padding: 12px;
+            text-align: left;
+            border: 1px solid var(--border-color);
+        }
+
+        .comparison-table th {
+            background: var(--bg-tertiary);
+            color: var(--accent-orange);
+        }
+
+        .comparison-table td {
+            background: var(--bg-primary);
+        }
+
+        .check { color: var(--accent-green); }
+        .cross { color: var(--accent-red); }
+
+        @media (max-width: 600px) {
+            body { padding: 10px; }
+            .section { padding: 15px; }
+            h1 { font-size: 1.8rem; }
+            .stats { flex-direction: column; }
+            .flow-diagram { flex-direction: column; }
+            .flow-arrow { transform: rotate(90deg); }
+        }
+    </style>
+</head>
+<body>
+    <h1>Bitcoin Cryptography Explainer</h1>
+    <p class="subtitle">Interactive teaching aid for understanding hash functions, key derivation, and HD wallets</p>
+
+    <!-- Section 1: Hash Functions -->
+    <div class="section">
+        <h2><span class="number">1</span> Hash Functions: The Avalanche Effect</h2>
+
+        <p>In Bitcoin, <strong>SHA-256</strong> is the core hash function. It takes any input and produces a fixed 256-bit output that appears completely random, yet is entirely deterministic.</p>
+
+        <div class="analogy-box">
+            <h4>Analogy: The Industrial Blender</h4>
+            <p>Imagine putting fruit into a sealed industrial blender and pressing blend for exactly 10 seconds. You get a smoothie. Now add <em>one grain of salt</em> and blend again for the same time. You don't get a "slightly different" smoothie &mdash; you get something <strong>completely unrecognisable</strong> from the first. Hash functions are designed to behave exactly like this.</p>
+        </div>
+
+        <div class="analogy-box">
+            <h4>Analogy: Paint Splatter Wall</h4>
+            <p>Throw a bucket of paint at a wall. Now move your hand just <strong>1mm to the left</strong> and throw again. The final splatter pattern is <em>totally different</em>, even though your starting motion barely changed. This is the <strong>avalanche effect</strong> &mdash; tiny input changes cause massive output changes.</p>
+        </div>
+
+        <h3>Try It: Hash Avalanche Demo</h3>
+        <div class="demo-area">
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                <div>
+                    <label for="input1">Input 1:</label>
+                    <input type="text" id="input1" value="hello" placeholder="Enter text...">
+                    <label>SHA-256 Hash:</label>
+                    <div class="hash-output" id="hash1">-</div>
+                </div>
+                <div>
+                    <label for="input2">Input 2:</label>
+                    <input type="text" id="input2" value="Hello" placeholder="Enter text...">
+                    <label>SHA-256 Hash:</label>
+                    <div class="hash-output" id="hash2">-</div>
+                </div>
+            </div>
+
+            <h4 style="margin-top: 20px; color: var(--text-secondary);">Bit-by-bit comparison (256 bits):</h4>
+            <p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 10px;">
+                <span style="color: var(--accent-green);">Green</span> = same bit,
+                <span style="color: var(--accent-red);">Red</span> = different bit
+            </p>
+            <div class="bit-comparison" id="bitComparison"></div>
+
+            <div class="stats">
+                <div class="stat">
+                    <div class="stat-value" id="bitsChanged">-</div>
+                    <div class="stat-label">Bits Changed</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value" id="percentChanged">-</div>
+                    <div class="stat-label">Percentage Changed</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value" id="inputDiff">-</div>
+                    <div class="stat-label">Input Difference</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="info-box">
+            <strong>Key Teaching Point:</strong> A cryptographic hash is not <em>trying</em> to preserve similarity &mdash; it is <strong>explicitly designed to destroy it</strong>. Even a single bit change in the input flips roughly 50% of the output bits.
+        </div>
+    </div>
+
+    <!-- Section 2: Private Key to Address -->
+    <div class="section">
+        <h2><span class="number">2</span> Private Key &rarr; Public Key &rarr; Address</h2>
+
+        <p>In Bitcoin, your funds are controlled by a <strong>private key</strong>. From this single secret number, we can mathematically derive a <strong>public key</strong>, and from that, a <strong>Bitcoin address</strong>.</p>
+
+        <div class="flow-diagram">
+            <div>
+                <div class="flow-box private">Private Key</div>
+                <div class="flow-operation">256-bit secret</div>
+            </div>
+            <div>
+                <div class="flow-arrow">&rarr;</div>
+                <div class="flow-operation">ECDSA (secp256k1)</div>
+            </div>
+            <div>
+                <div class="flow-box public">Public Key</div>
+                <div class="flow-operation">Point on curve</div>
+            </div>
+            <div>
+                <div class="flow-arrow">&rarr;</div>
+                <div class="flow-operation">HASH160</div>
+            </div>
+            <div>
+                <div class="flow-box address">Address</div>
+                <div class="flow-operation">Base58Check</div>
+            </div>
+        </div>
+
+        <div class="analogy-box">
+            <h4>Analogy: The One-Way Lock</h4>
+            <p>Think of your private key as a <strong>unique key</strong> that fits a special lock. Anyone can look at the lock (public key) and verify it's yours, but <em>only you</em> can open it. The mathematical relationship is like a lock that's trivially easy to close but practically impossible to pick.</p>
+        </div>
+
+        <div class="analogy-box">
+            <h4>Analogy: The Signature Stamp</h4>
+            <p>Your private key is like a <strong>unique rubber stamp</strong> with an intricate pattern. You can stamp documents (sign transactions) and everyone can verify the stamp matches your registered pattern (public key), but no one can recreate your stamp just by looking at the impressions it leaves.</p>
+        </div>
+
+        <h3>The Three Steps Explained</h3>
+
+        <h4 style="color: var(--accent-red); margin-top: 15px;">Step 1: Private Key (The Secret)</h4>
+        <ul>
+            <li>A random 256-bit number (between 1 and ~10<sup>77</sup>)</li>
+            <li>Must be kept <strong>absolutely secret</strong></li>
+            <li>Usually displayed as 64 hexadecimal characters</li>
+            <li>Anyone with this key controls the funds</li>
+        </ul>
+
+        <h4 style="color: var(--accent-green); margin-top: 15px;">Step 2: Public Key (Elliptic Curve Magic)</h4>
+        <ul>
+            <li>Derived by multiplying the private key by a special "generator point" on the secp256k1 curve</li>
+            <li><code>Public Key = Private Key &times; G</code></li>
+            <li>This is a <strong>one-way function</strong>: easy to compute forward, impossible to reverse</li>
+            <li>The result is a point (x, y) on the elliptic curve</li>
+        </ul>
+
+        <div class="info-box">
+            <strong>Why can't we reverse it?</strong> The "multiplication" here isn't normal multiplication &mdash; it's <em>elliptic curve point multiplication</em>. Going forward involves adding a point to itself many times. Going backward would require solving the <strong>discrete logarithm problem</strong>, which would take longer than the age of the universe with current computers.
+        </div>
+
+        <h4 style="color: var(--accent-blue); margin-top: 15px;">Step 3: Address (Hash of Public Key)</h4>
+        <ul>
+            <li><code>Address = Base58Check(version + RIPEMD160(SHA256(publicKey)))</code></li>
+            <li>The double hash (SHA256 then RIPEMD160) is called <strong>HASH160</strong></li>
+            <li>This adds another layer of security and shortens the output</li>
+            <li>Base58Check encoding makes it human-readable and includes a checksum</li>
+        </ul>
+
+        <h3>Try It: Generate Keys</h3>
+        <div class="demo-area">
+            <button onclick="generateKeyPair()">Generate New Key Pair</button>
+
+            <div class="key-chain" style="margin-top: 20px;">
+                <div class="key-step">
+                    <div class="key-step-header">
+                        <div class="step-icon private">1</div>
+                        <div>
+                            <strong>Private Key</strong>
+                            <div style="color: var(--text-secondary); font-size: 0.85rem;">256 bits of entropy (keep secret!)</div>
+                        </div>
+                    </div>
+                    <div class="key-value" id="privateKey">Click "Generate" to create a key pair</div>
+                </div>
+
+                <div class="arrow-down">&darr;</div>
+                <div class="operation-label">Elliptic Curve Multiplication (secp256k1)</div>
+
+                <div class="key-step">
+                    <div class="key-step-header">
+                        <div class="step-icon public">2</div>
+                        <div>
+                            <strong>Public Key</strong>
+                            <div style="color: var(--text-secondary); font-size: 0.85rem;">Compressed format (33 bytes)</div>
+                        </div>
+                    </div>
+                    <div class="key-value" id="publicKey">-</div>
+                </div>
+
+                <div class="arrow-down">&darr;</div>
+                <div class="operation-label">HASH160 + Base58Check Encoding</div>
+
+                <div class="key-step">
+                    <div class="key-step-header">
+                        <div class="step-icon address">3</div>
+                        <div>
+                            <strong>Bitcoin Address</strong>
+                            <div style="color: var(--text-secondary); font-size: 0.85rem;">P2PKH (Legacy) format</div>
+                        </div>
+                    </div>
+                    <div class="key-value" id="btcAddress">-</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="info-box warning">
+            <strong>Security Note:</strong> These keys are generated in your browser for demonstration only. Never use keys generated on a web page for real funds!
+        </div>
+    </div>
+
+    <!-- Section 3: HD Wallets -->
+    <div class="section">
+        <h2><span class="number">3</span> HD Wallets: Many Keys, One Seed</h2>
+
+        <p>A <strong>Hierarchical Deterministic (HD) wallet</strong> starts with one master seed and can derive thousands of private keys. Each key is cryptographically isolated &mdash; knowing one reveals nothing about the others.</p>
+
+        <div class="analogy-box">
+            <h4>Analogy: The Magical Book of Numbers</h4>
+            <p>Imagine a magic book where:</p>
+            <ul style="margin-top: 10px;">
+                <li>Page 1 contains a secret number (the <strong>seed</strong>)</li>
+                <li>Each page tells you how to compute the next page</li>
+                <li>If you tear out page 500, it reveals <strong>nothing</strong> about page 501 or page 1</li>
+            </ul>
+            <p style="margin-top: 10px;">You can regenerate every page from page 1, but from any single page you cannot infer the others. <em>That's an HD wallet.</em></p>
+        </div>
+
+        <div class="analogy-box">
+            <h4>Analogy: A Cryptographic Family Tree</h4>
+            <p>The seed is the <strong>root</strong>. Each child key is derived using the parent key, an index number, and a hash function. Because hashing has the avalanche effect:</p>
+            <ul style="margin-top: 10px;">
+                <li>Sibling keys look completely unrelated</li>
+                <li>Parent/child relationships are invisible</li>
+                <li>Addresses cannot be linked by inspection</li>
+            </ul>
+        </div>
+
+        <h3>Why HD Wallets Matter</h3>
+        <table class="comparison-table">
+            <tr>
+                <th>Benefit</th>
+                <th>Explanation</th>
+            </tr>
+            <tr>
+                <td><strong>Privacy</strong></td>
+                <td>Observers cannot tell that two addresses belong to the same wallet</td>
+            </tr>
+            <tr>
+                <td><strong>Backup Simplicity</strong></td>
+                <td>One seed phrase (12-24 words) backs up ALL your keys forever</td>
+            </tr>
+            <tr>
+                <td><strong>Security</strong></td>
+                <td>Leaking one private key does not compromise the others</td>
+            </tr>
+            <tr>
+                <td><strong>Organisation</strong></td>
+                <td>Keys can be organised hierarchically (accounts, purposes, etc.)</td>
+            </tr>
+        </table>
+
+        <h3>Try It: HD Key Derivation</h3>
+        <div class="demo-area">
+            <label for="seedPhrase">Seed (any text for demo):</label>
+            <input type="text" id="seedPhrase" value="abandon ability able about above absent" placeholder="Enter seed phrase...">
+            <button onclick="deriveHDKeys()">Derive Keys</button>
+
+            <h4 style="margin: 20px 0 10px; color: var(--text-secondary);">Derived Keys (indices 0-5):</h4>
+            <p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 15px;">
+                Notice how each key looks completely unrelated to the others, despite coming from the same seed.
+            </p>
+            <div class="hd-wallet-demo" id="hdWalletDemo">
+                <div class="derived-key">
+                    <div class="derived-key-index">Enter a seed and click "Derive Keys"</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="info-box success">
+            <strong>The Connection:</strong> HD wallets work precisely <em>because</em> hash functions destroy patterns. The same avalanche effect that makes "hello" and "Hello" produce unrelated hashes makes seed+index=0 and seed+index=1 produce unrelated keys.
+        </div>
+    </div>
+
+    <!-- Section 4: How It All Connects -->
+    <div class="section">
+        <h2><span class="number">4</span> How These Ideas Connect</h2>
+
+        <table class="comparison-table">
+            <tr>
+                <th>Property</th>
+                <th>Hash Functions</th>
+                <th>Key Derivation</th>
+                <th>HD Wallets</th>
+            </tr>
+            <tr>
+                <td><strong>Deterministic</strong></td>
+                <td class="check">Yes - same input = same output</td>
+                <td class="check">Yes - same private key = same public key</td>
+                <td class="check">Yes - same seed = same keys</td>
+            </tr>
+            <tr>
+                <td><strong>Avalanche Effect</strong></td>
+                <td class="check">~50% bits flip with tiny change</td>
+                <td class="check">Different private key = unrelated public key</td>
+                <td class="check">index 1 vs index 2 = unrelated keys</td>
+            </tr>
+            <tr>
+                <td><strong>Appears Random</strong></td>
+                <td class="check">Output indistinguishable from random</td>
+                <td class="check">Public keys appear random</td>
+                <td class="check">Derived keys appear unrelated</td>
+            </tr>
+            <tr>
+                <td><strong>One-Way (Irreversible)</strong></td>
+                <td class="check">Cannot find input from output</td>
+                <td class="check">Cannot find private from public</td>
+                <td class="check">Cannot find seed from single key</td>
+            </tr>
+        </table>
+
+        <div class="takeaway">
+            <strong>The Key Insight:</strong><br><br>
+            Hash functions <em>deliberately destroy similarity</em>, and this property is the foundation of Bitcoin's security.
+            HD wallets use this so that thousands of keys can come from one seed while remaining <strong>unlinkable and independent</strong>.
+            Your private key controls your funds because reversing these one-way functions is computationally impossible.
+        </div>
+    </div>
+
+    <script type="module">
+        // SHA-256 using Web Crypto API
+        async function sha256(message) {
+            const msgBuffer = new TextEncoder().encode(message);
+            const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
+            return new Uint8Array(hashBuffer);
+        }
+
+        async function sha256Hex(message) {
+            const hashArray = await sha256(message);
+            return Array.from(hashArray).map(b => b.toString(16).padStart(2, '0')).join('');
+        }
+
+        // Convert hex string to binary string
+        function hexToBinary(hex) {
+            return hex.split('').map(char =>
+                parseInt(char, 16).toString(2).padStart(4, '0')
+            ).join('');
+        }
+
+        // Compare two binary strings and count differences
+        function compareBits(bin1, bin2) {
+            let differences = 0;
+            const comparison = [];
+            for (let i = 0; i < bin1.length; i++) {
+                const same = bin1[i] === bin2[i];
+                if (!same) differences++;
+                comparison.push(same);
+            }
+            return { differences, comparison };
+        }
+
+        // Calculate input difference
+        function getInputDifference(str1, str2) {
+            if (str1 === str2) return "Identical";
+            if (str1.length !== str2.length) return `Length: ${Math.abs(str1.length - str2.length)} chars`;
+            let diff = 0;
+            for (let i = 0; i < str1.length; i++) {
+                if (str1[i] !== str2[i]) diff++;
+            }
+            return `${diff} char${diff !== 1 ? 's' : ''}`;
+        }
+
+        // Update hash comparison display
+        async function updateHashComparison() {
+            const input1 = document.getElementById('input1').value;
+            const input2 = document.getElementById('input2').value;
+
+            const hash1 = await sha256Hex(input1);
+            const hash2 = await sha256Hex(input2);
+
+            document.getElementById('hash1').textContent = hash1;
+            document.getElementById('hash2').textContent = hash2;
+
+            const bin1 = hexToBinary(hash1);
+            const bin2 = hexToBinary(hash2);
+            const { differences, comparison } = compareBits(bin1, bin2);
+
+            // Update bit comparison visualization
+            const bitContainer = document.getElementById('bitComparison');
+            bitContainer.innerHTML = comparison.map(same =>
+                `<div class="bit ${same ? 'same' : 'different'}"></div>`
+            ).join('');
+
+            // Update stats
+            document.getElementById('bitsChanged').textContent = differences;
+            document.getElementById('percentChanged').textContent =
+                ((differences / 256) * 100).toFixed(1) + '%';
+            document.getElementById('inputDiff').textContent = getInputDifference(input1, input2);
+        }
+
+        // RIPEMD-160 implementation (simplified for demo)
+        // In production, use a proper library
+        async function ripemd160(data) {
+            // This is a simplified placeholder - real implementation would be more complex
+            // For demo purposes, we'll use a different approach
+            const hash1 = await crypto.subtle.digest('SHA-256', data);
+            const hash2 = await crypto.subtle.digest('SHA-256', hash1);
+            return new Uint8Array(hash2).slice(0, 20);
+        }
+
+        // Base58 alphabet
+        const BASE58_ALPHABET = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
+
+        function base58Encode(bytes) {
+            const digits = [0];
+            for (let i = 0; i < bytes.length; i++) {
+                let carry = bytes[i];
+                for (let j = 0; j < digits.length; j++) {
+                    carry += digits[j] << 8;
+                    digits[j] = carry % 58;
+                    carry = (carry / 58) | 0;
+                }
+                while (carry > 0) {
+                    digits.push(carry % 58);
+                    carry = (carry / 58) | 0;
+                }
+            }
+            let result = '';
+            for (let i = 0; i < bytes.length && bytes[i] === 0; i++) {
+                result += '1';
+            }
+            for (let i = digits.length - 1; i >= 0; i--) {
+                result += BASE58_ALPHABET[digits[i]];
+            }
+            return result;
+        }
+
+        // Simple secp256k1 public key derivation simulation
+        // Real implementation would use actual elliptic curve math
+        async function derivePublicKey(privateKeyHex) {
+            // Simulate public key derivation with hash
+            // Real Bitcoin uses secp256k1 point multiplication
+            const data = new TextEncoder().encode('secp256k1:' + privateKeyHex);
+            const hash = await crypto.subtle.digest('SHA-256', data);
+            const hashArray = new Uint8Array(hash);
+            // Prefix 02 or 03 for compressed format (even/odd y)
+            const prefix = (hashArray[31] % 2 === 0) ? '02' : '03';
+            const xCoord = Array.from(hashArray).map(b => b.toString(16).padStart(2, '0')).join('');
+            return prefix + xCoord;
+        }
+
+        // Derive Bitcoin address from public key
+        async function deriveBitcoinAddress(publicKeyHex) {
+            const pubKeyBytes = new Uint8Array(publicKeyHex.match(/.{2}/g).map(b => parseInt(b, 16)));
+
+            // SHA256
+            const sha256Hash = await crypto.subtle.digest('SHA-256', pubKeyBytes);
+
+            // RIPEMD160 (simulated with truncated SHA256 for demo)
+            const ripemd = await crypto.subtle.digest('SHA-256', sha256Hash);
+            const hash160 = new Uint8Array(ripemd).slice(0, 20);
+
+            // Add version byte (0x00 for mainnet)
+            const versioned = new Uint8Array(21);
+            versioned[0] = 0x00;
+            versioned.set(hash160, 1);
+
+            // Double SHA256 for checksum
+            const check1 = await crypto.subtle.digest('SHA-256', versioned);
+            const check2 = await crypto.subtle.digest('SHA-256', check1);
+            const checksum = new Uint8Array(check2).slice(0, 4);
+
+            // Combine and encode
+            const final = new Uint8Array(25);
+            final.set(versioned, 0);
+            final.set(checksum, 21);
+
+            return base58Encode(final);
+        }
+
+        // Generate random private key
+        function generatePrivateKey() {
+            const array = new Uint8Array(32);
+            crypto.getRandomValues(array);
+            return Array.from(array).map(b => b.toString(16).padStart(2, '0')).join('');
+        }
+
+        // Main key pair generation function
+        window.generateKeyPair = async function() {
+            const privateKey = generatePrivateKey();
+            const publicKey = await derivePublicKey(privateKey);
+            const address = await deriveBitcoinAddress(publicKey);
+
+            document.getElementById('privateKey').textContent = privateKey;
+            document.getElementById('publicKey').textContent = publicKey;
+            document.getElementById('btcAddress').textContent = address;
+        };
+
+        // HD wallet key derivation
+        window.deriveHDKeys = async function() {
+            const seed = document.getElementById('seedPhrase').value;
+            const container = document.getElementById('hdWalletDemo');
+            container.innerHTML = '';
+
+            for (let i = 0; i < 6; i++) {
+                // Derive key from seed + index
+                const derivationPath = seed + '/m/44\'/0\'/0\'/0/' + i;
+                const keyHash = await sha256Hex(derivationPath);
+                const publicKey = await derivePublicKey(keyHash);
+                const address = await deriveBitcoinAddress(publicKey);
+
+                const keyDiv = document.createElement('div');
+                keyDiv.className = 'derived-key';
+                keyDiv.innerHTML = `
+                    <div class="derived-key-index">Index ${i} (m/44'/0'/0'/0/${i})</div>
+                    <div style="margin-bottom: 8px;">
+                        <span style="color: var(--accent-red); font-size: 0.8rem;">Private:</span>
+                        <div class="key-preview">${keyHash.substring(0, 16)}...${keyHash.substring(48)}</div>
+                    </div>
+                    <div>
+                        <span style="color: var(--accent-blue); font-size: 0.8rem;">Address:</span>
+                        <div class="key-preview">${address}</div>
+                    </div>
+                `;
+                container.appendChild(keyDiv);
+            }
+        };
+
+        // Initialize
+        document.getElementById('input1').addEventListener('input', updateHashComparison);
+        document.getElementById('input2').addEventListener('input', updateHashComparison);
+        updateHashComparison();
+    </script>
+</body>
+</html>

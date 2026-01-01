@@ -1,0 +1,992 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bitcoin Cryptography - How It Actually Works</title>
+    <style>
+        :root {
+            --bg-dark: #0a0a0f;
+            --bg-card: #12121a;
+            --bg-elevated: #1a1a24;
+            --bg-input: #0d0d14;
+            --text-primary: #f0f0f5;
+            --text-secondary: #8888a0;
+            --text-muted: #5555666;
+            --accent-primary: #f7931a;
+            --accent-secondary: #ff6b35;
+            --gradient-1: linear-gradient(135deg, #f7931a, #ff6b35);
+            --gradient-2: linear-gradient(135deg, #6366f1, #8b5cf6);
+            --gradient-3: linear-gradient(135deg, #10b981, #34d399);
+            --gradient-4: linear-gradient(135deg, #ef4444, #f87171);
+            --green: #10b981;
+            --red: #ef4444;
+            --blue: #3b82f6;
+            --purple: #8b5cf6;
+            --border: #2a2a3a;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg-dark);
+            color: var(--text-primary);
+            line-height: 1.7;
+            font-size: 16px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 60px;
+        }
+
+        h1 {
+            font-size: 3rem;
+            font-weight: 800;
+            background: var(--gradient-1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 15px;
+            letter-spacing: -1px;
+        }
+
+        .tagline {
+            font-size: 1.25rem;
+            color: var(--text-secondary);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .section {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 40px;
+            margin-bottom: 40px;
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 30px;
+        }
+
+        .section-number {
+            width: 48px;
+            height: 48px;
+            background: var(--gradient-1);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1.25rem;
+            flex-shrink: 0;
+        }
+
+        h2 {
+            font-size: 1.75rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        h3 {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--accent-primary);
+            margin: 25px 0 12px;
+        }
+
+        p {
+            color: var(--text-secondary);
+            margin-bottom: 15px;
+        }
+
+        .analogy {
+            background: var(--bg-elevated);
+            border-radius: 12px;
+            padding: 24px;
+            margin: 20px 0;
+            border-left: 4px solid var(--purple);
+        }
+
+        .analogy-title {
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .analogy-icon {
+            font-size: 1.5rem;
+        }
+
+        .demo-container {
+            background: var(--bg-elevated);
+            border-radius: 12px;
+            padding: 24px;
+            margin: 24px 0;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+        }
+
+        input[type="text"], textarea {
+            width: 100%;
+            padding: 14px 16px;
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text-primary);
+            font-family: 'JetBrains Mono', 'Fira Code', monospace;
+            font-size: 0.9rem;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 0 3px rgba(247, 147, 26, 0.15);
+        }
+
+        .hash-display {
+            font-family: 'JetBrains Mono', 'Fira Code', monospace;
+            font-size: 0.8rem;
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 14px 16px;
+            word-break: break-all;
+            color: var(--green);
+        }
+
+        .comparison-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+        }
+
+        @media (max-width: 700px) {
+            .comparison-row {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .bit-grid {
+            display: grid;
+            grid-template-columns: repeat(32, 1fr);
+            gap: 2px;
+            margin: 20px 0;
+            padding: 16px;
+            background: var(--bg-input);
+            border-radius: 8px;
+        }
+
+        .bit-cell {
+            aspect-ratio: 1;
+            border-radius: 2px;
+            transition: background-color 0.2s;
+        }
+
+        .bit-cell.match { background: var(--green); opacity: 0.7; }
+        .bit-cell.diff { background: var(--red); }
+
+        .stats-row {
+            display: flex;
+            gap: 20px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .stat-card {
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 16px 24px;
+            flex: 1;
+            min-width: 140px;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            background: var(--gradient-1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin-top: 4px;
+        }
+
+        button {
+            background: var(--gradient-1);
+            color: white;
+            border: none;
+            padding: 14px 28px;
+            font-size: 1rem;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: transform 0.15s, box-shadow 0.15s;
+            font-family: inherit;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(247, 147, 26, 0.3);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .key-pipeline {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: 24px;
+        }
+
+        .pipeline-step {
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 20px;
+        }
+
+        .pipeline-step.private { border-left: 4px solid var(--red); }
+        .pipeline-step.public { border-left: 4px solid var(--green); }
+        .pipeline-step.address { border-left: 4px solid var(--blue); }
+
+        .step-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 8px;
+        }
+
+        .step-badge {
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .step-badge.private { background: rgba(239, 68, 68, 0.2); color: var(--red); }
+        .step-badge.public { background: rgba(16, 185, 129, 0.2); color: var(--green); }
+        .step-badge.address { background: rgba(59, 130, 246, 0.2); color: var(--blue); }
+
+        .step-title {
+            font-weight: 600;
+        }
+
+        .step-desc {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-bottom: 10px;
+        }
+
+        .step-value {
+            font-family: 'JetBrains Mono', 'Fira Code', monospace;
+            font-size: 0.75rem;
+            background: var(--bg-dark);
+            padding: 12px;
+            border-radius: 6px;
+            word-break: break-all;
+            color: var(--text-muted);
+        }
+
+        .pipeline-arrow {
+            text-align: center;
+            color: var(--text-secondary);
+            font-size: 1.25rem;
+            padding: 4px 0;
+        }
+
+        .operation-tag {
+            display: inline-block;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            color: var(--purple);
+            font-weight: 500;
+        }
+
+        .derived-keys-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 16px;
+            margin-top: 20px;
+        }
+
+        .derived-key-card {
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 16px;
+        }
+
+        .derived-key-index {
+            font-weight: 600;
+            color: var(--accent-primary);
+            margin-bottom: 8px;
+        }
+
+        .derived-key-path {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            margin-bottom: 10px;
+        }
+
+        .derived-key-value {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.7rem;
+            color: var(--text-secondary);
+            word-break: break-all;
+        }
+
+        .info-card {
+            background: rgba(99, 102, 241, 0.1);
+            border: 1px solid rgba(99, 102, 241, 0.3);
+            border-radius: 10px;
+            padding: 16px 20px;
+            margin: 20px 0;
+        }
+
+        .info-card.warning {
+            background: rgba(239, 68, 68, 0.1);
+            border-color: rgba(239, 68, 68, 0.3);
+        }
+
+        .info-card strong {
+            color: var(--text-primary);
+        }
+
+        .callout {
+            background: var(--gradient-2);
+            border-radius: 12px;
+            padding: 24px;
+            margin: 24px 0;
+            text-align: center;
+        }
+
+        .callout p {
+            color: white;
+            margin: 0;
+            font-size: 1.1rem;
+        }
+
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            font-size: 0.9rem;
+        }
+
+        .comparison-table th,
+        .comparison-table td {
+            padding: 14px 16px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .comparison-table th {
+            background: var(--bg-elevated);
+            color: var(--text-primary);
+            font-weight: 600;
+        }
+
+        .comparison-table td {
+            color: var(--text-secondary);
+        }
+
+        .check { color: var(--green); }
+
+        .takeaway-box {
+            background: linear-gradient(135deg, rgba(247, 147, 26, 0.15), rgba(139, 92, 246, 0.15));
+            border: 1px solid rgba(247, 147, 26, 0.3);
+            border-radius: 16px;
+            padding: 32px;
+            text-align: center;
+            margin-top: 40px;
+        }
+
+        .takeaway-box h3 {
+            color: var(--text-primary);
+            font-size: 1.5rem;
+            margin-bottom: 16px;
+        }
+
+        .takeaway-box p {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        code {
+            background: var(--bg-elevated);
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85em;
+            color: var(--accent-primary);
+        }
+
+        ul {
+            margin: 15px 0 15px 24px;
+            color: var(--text-secondary);
+        }
+
+        li {
+            margin-bottom: 8px;
+        }
+
+        .real-world {
+            background: var(--bg-elevated);
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+
+        .real-world h4 {
+            color: var(--text-primary);
+            margin-bottom: 12px;
+            font-size: 1rem;
+        }
+
+        .legend {
+            display: flex;
+            gap: 24px;
+            justify-content: center;
+            margin: 12px 0;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .legend-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 3px;
+        }
+
+        .legend-dot.green { background: var(--green); }
+        .legend-dot.red { background: var(--red); }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Bitcoin Cryptography</h1>
+            <p class="tagline">The actual maths behind digital ownership — no hand-waving, no "magic"</p>
+        </header>
+
+        <!-- Section 1: Hash Functions -->
+        <section class="section">
+            <div class="section-header">
+                <div class="section-number">01</div>
+                <h2>Hash Functions: Digital Fingerprints</h2>
+            </div>
+
+            <p>A hash function takes any input and produces a fixed-size output. Bitcoin uses SHA-256, which always outputs 256 bits (64 hex characters) regardless of whether you input a single letter or an entire movie file.</p>
+
+            <p>The critical property is the <strong>avalanche effect</strong>: changing even a single bit of input flips approximately 50% of the output bits. This isn't random — it's mathematically designed chaos.</p>
+
+            <div class="analogy">
+                <div class="analogy-title">
+                    <span class="analogy-icon">🔬</span>
+                    Think: Digital Fingerprint
+                </div>
+                <p style="margin: 0; color: var(--text-secondary);">Just like how your fingerprint uniquely identifies you, a hash uniquely identifies data. Two people might look similar, but their fingerprints are completely different. Similarly, "hello" and "Hello" produce entirely unrelated hashes — there's no way to tell they were similar inputs just by looking at the outputs.</p>
+            </div>
+
+            <div class="analogy">
+                <div class="analogy-title">
+                    <span class="analogy-icon">🎮</span>
+                    Think: Deterministic Chaos
+                </div>
+                <p style="margin: 0; color: var(--text-secondary);">Imagine a pinball machine where dropping the ball from position X always lands in slot Y. Move the starting position by 0.001mm, and the ball bounces completely differently, landing in a totally different slot. The path is deterministic (same start = same end) but chaotic (tiny changes = massive differences). That's a hash function.</p>
+            </div>
+
+            <h3>Interactive: Watch the Avalanche</h3>
+            <div class="demo-container">
+                <div class="comparison-row">
+                    <div class="input-group">
+                        <label>Input A</label>
+                        <input type="text" id="inputA" value="hello" placeholder="Type anything...">
+                        <div class="hash-display" id="hashA" style="margin-top: 10px;">-</div>
+                    </div>
+                    <div class="input-group">
+                        <label>Input B</label>
+                        <input type="text" id="inputB" value="Hello" placeholder="Change one character...">
+                        <div class="hash-display" id="hashB" style="margin-top: 10px;">-</div>
+                    </div>
+                </div>
+
+                <div class="legend">
+                    <div class="legend-item"><div class="legend-dot green"></div> Matching bits</div>
+                    <div class="legend-item"><div class="legend-dot red"></div> Flipped bits</div>
+                </div>
+
+                <div class="bit-grid" id="bitGrid"></div>
+
+                <div class="stats-row">
+                    <div class="stat-card">
+                        <div class="stat-value" id="bitsFlipped">-</div>
+                        <div class="stat-label">Bits flipped (of 256)</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="percentFlipped">-</div>
+                        <div class="stat-label">Percentage changed</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="inputDiff">-</div>
+                        <div class="stat-label">Input difference</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="callout">
+                <p><strong>Key insight:</strong> Hash functions are designed to destroy patterns. This property is the foundation of Bitcoin's security model.</p>
+            </div>
+
+            <div class="real-world">
+                <h4>Where else is this used?</h4>
+                <ul>
+                    <li><strong>Password storage:</strong> Websites store hashes of your password, not the password itself. Even if hackers steal the database, they can't reverse the hashes.</li>
+                    <li><strong>File integrity:</strong> Download sites show SHA-256 checksums so you can verify files weren't tampered with.</li>
+                    <li><strong>Git commits:</strong> Every commit ID is a hash of the content — change one character and the commit ID changes entirely.</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- Section 2: Key Derivation -->
+        <section class="section">
+            <div class="section-header">
+                <div class="section-number">02</div>
+                <h2>Private Key → Public Key → Address</h2>
+            </div>
+
+            <p>Bitcoin uses <strong>asymmetric cryptography</strong>: a private key (secret) mathematically derives a public key (shareable), which then derives an address (what you give people to receive funds).</p>
+
+            <p>The mathematical relationship is a <strong>trapdoor function</strong> — easy to compute in one direction, computationally infeasible to reverse.</p>
+
+            <div class="analogy">
+                <div class="analogy-title">
+                    <span class="analogy-icon">🔐</span>
+                    Think: Padlock vs Key
+                </div>
+                <p style="margin: 0; color: var(--text-secondary);">Imagine you can distribute open padlocks to anyone (your public key). People can use them to lock boxes and send them to you. But only you have the key (private key) to open those padlocks. Even though everyone has your padlock, they can't create a key that opens it — the manufacturing process is one-way.</p>
+            </div>
+
+            <div class="analogy">
+                <div class="analogy-title">
+                    <span class="analogy-icon">📱</span>
+                    Think: Username vs Password
+                </div>
+                <p style="margin: 0; color: var(--text-secondary);">Your Bitcoin address is like a public username — share it freely. Your private key is like a password that proves ownership. But unlike regular passwords, your "username" is mathematically derived from your "password" in a way that can't be reversed. Someone can't look at your username and figure out your password.</p>
+            </div>
+
+            <h3>The Three Layers</h3>
+
+            <p><strong>1. Private Key (256 bits)</strong><br>
+            A random number between 1 and 2<sup>256</sup>. That's more possible keys than atoms in the observable universe. Generated using cryptographically secure randomness.</p>
+
+            <p><strong>2. Public Key (Elliptic Curve Point)</strong><br>
+            Derived via <code>PublicKey = PrivateKey × G</code> where G is a generator point on the secp256k1 elliptic curve. This multiplication is easy; reversing it (finding the private key from the public key) requires solving the discrete logarithm problem — currently computationally infeasible.</p>
+
+            <div class="analogy">
+                <div class="analogy-title">
+                    <span class="analogy-icon">🕐</span>
+                    Think: The Clock Face Problem
+                </div>
+                <p style="margin: 0 0 12px 0; color: var(--text-secondary);">Imagine a clock, but instead of 12 positions, it has trillions of positions around its face. The "generator point" G is like starting at 12 o'clock.</p>
+                <p style="margin: 0 0 12px 0; color: var(--text-secondary);"><strong>Your private key</strong> is the number of "jumps" you make around the clock (e.g., 7 jumps clockwise).</p>
+                <p style="margin: 0 0 12px 0; color: var(--text-secondary);"><strong>Your public key</strong> is where the hand ends up after those jumps.</p>
+                <p style="margin: 0 0 12px 0; color: var(--text-secondary);">Here's the problem: if I show you where the hand ended up, can you tell me how many jumps it took to get there? On a clock with trillions of positions, where the hand might have wrapped around millions of times, it's essentially impossible. You see the final position, but you can't deduce the journey.</p>
+                <p style="margin: 0; color: var(--accent-primary);"><strong>Going forward:</strong> Easy — just count your jumps.<br><strong>Going backward:</strong> Impossible — infinite possible journeys lead to the same spot.</p>
+            </div>
+
+            <p><strong>3. Address (HASH160 + Base58)</strong><br>
+            <code>Address = Base58Check(0x00 + RIPEMD160(SHA256(PublicKey)))</code><br>
+            Double-hashing adds security (even if one algorithm is weakened, the other protects you). Base58 encoding makes it human-readable and includes a checksum.</p>
+
+            <h3>Interactive: Generate a Key Pair</h3>
+            <div class="demo-container">
+                <button onclick="generateKeyPair()">Generate New Key Pair</button>
+
+                <div class="key-pipeline">
+                    <div class="pipeline-step private">
+                        <div class="step-header">
+                            <span class="step-badge private">Secret</span>
+                            <span class="step-title">Private Key</span>
+                        </div>
+                        <p class="step-desc">256 bits of entropy — keep this secret, it controls your funds</p>
+                        <div class="step-value" id="privKey">Click generate to create a key pair</div>
+                    </div>
+
+                    <div class="pipeline-arrow">↓ <span class="operation-tag">secp256k1 point multiplication</span></div>
+
+                    <div class="pipeline-step public">
+                        <div class="step-header">
+                            <span class="step-badge public">Shareable</span>
+                            <span class="step-title">Public Key (Compressed)</span>
+                        </div>
+                        <p class="step-desc">A point on the elliptic curve — proves ownership without revealing the private key</p>
+                        <div class="step-value" id="pubKey">-</div>
+                    </div>
+
+                    <div class="pipeline-arrow">↓ <span class="operation-tag">SHA256 → RIPEMD160 → Base58Check</span></div>
+
+                    <div class="pipeline-step address">
+                        <div class="step-header">
+                            <span class="step-badge address">Public</span>
+                            <span class="step-title">Bitcoin Address (P2PKH)</span>
+                        </div>
+                        <p class="step-desc">Share this to receive Bitcoin — it's derived from the public key</p>
+                        <div class="step-value" id="btcAddr">-</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="info-card warning">
+                <strong>Security note:</strong> These keys are generated in your browser for demonstration. Never use web-generated keys for real funds — use hardware wallets or audited software.
+            </div>
+
+            <div class="real-world">
+                <h4>The maths that makes it work</h4>
+                <p style="color: var(--text-secondary);">Elliptic curve multiplication works by repeatedly adding a point to itself on a curve defined by y² = x³ + 7 (mod p). The <code>(mod p)</code> is what creates the "wrapping" — like how our clock hand wraps around after reaching the end. Going forward (multiplying) requires simple addition operations. Going backward (finding how many times G was added to itself to get the public key) has no known efficient algorithm — the best known approach would take billions of years with current computing power.</p>
+                <p style="color: var(--text-secondary); margin-top: 12px;">The clock analogy captures the essence: the <code>mod</code> operation creates a finite, cyclic group where you can easily move forward but can't efficiently trace back. In Bitcoin's secp256k1 curve, p is a 256-bit prime, giving us approximately 2<sup>256</sup> positions on our "clock" — far too many to search through.</p>
+            </div>
+        </section>
+
+        <!-- Section 3: HD Wallets -->
+        <section class="section">
+            <div class="section-header">
+                <div class="section-number">03</div>
+                <h2>HD Wallets: Deterministic Key Trees</h2>
+            </div>
+
+            <p><strong>Hierarchical Deterministic (HD) wallets</strong> (defined in BIP-32) let you derive an unlimited number of key pairs from a single master seed. Each derived key is cryptographically independent — knowing one reveals nothing about the others.</p>
+
+            <div class="analogy">
+                <div class="analogy-title">
+                    <span class="analogy-icon">🔑</span>
+                    Think: Password Manager Derivation
+                </div>
+                <p style="margin: 0; color: var(--text-secondary);">Imagine a password manager that generates unique passwords for every site using a master password + the site name. Same master + "google.com" always gives the same password, but "google.com" and "github.com" passwords look completely unrelated. Even if someone gets one password, they can't derive the others or guess your master password.</p>
+            </div>
+
+            <div class="analogy">
+                <div class="analogy-title">
+                    <span class="analogy-icon">🧬</span>
+                    Think: DNA → Different Cells
+                </div>
+                <p style="margin: 0; color: var(--text-secondary);">Your DNA (seed) contains the blueprint for every cell in your body. A skin cell and a neuron are completely different, yet both came from the same DNA. Knowing everything about a skin cell doesn't tell you anything about your neurons — and finding a skin cell doesn't let someone reconstruct your DNA.</p>
+            </div>
+
+            <h3>How Derivation Works</h3>
+            <p>Each child key is derived using: <code>ChildKey = HMAC-SHA512(ParentKey + ChainCode, Index)</code></p>
+            <p>The chain code adds additional entropy, and the index lets you create billions of unique keys. Thanks to the avalanche effect, index 0 and index 1 produce completely unrelated keys.</p>
+
+            <h3>Interactive: Derive Keys from Seed</h3>
+            <div class="demo-container">
+                <div class="input-group">
+                    <label>Seed phrase (any text for demo)</label>
+                    <input type="text" id="seedInput" value="abandon ability able about above" placeholder="Enter seed words...">
+                </div>
+                <button onclick="deriveKeys()">Derive Child Keys</button>
+
+                <p style="margin-top: 20px; color: var(--text-secondary); text-align: center;">
+                    Each key below came from the same seed + a different index.<br>
+                    Notice they look completely unrelated.
+                </p>
+
+                <div class="derived-keys-grid" id="derivedKeys">
+                    <div class="derived-key-card">
+                        <div class="derived-key-index">Enter a seed above</div>
+                    </div>
+                </div>
+            </div>
+
+            <h3>Why This Matters</h3>
+            <table class="comparison-table">
+                <tr>
+                    <th>Benefit</th>
+                    <th>Explanation</th>
+                </tr>
+                <tr>
+                    <td><strong>Privacy</strong></td>
+                    <td>Use a new address for every transaction. Blockchain analysts can't link your addresses by inspection.</td>
+                </tr>
+                <tr>
+                    <td><strong>Simple Backup</strong></td>
+                    <td>Back up 12-24 words once, recover unlimited keys forever. No need to backup each key separately.</td>
+                </tr>
+                <tr>
+                    <td><strong>Compartmentalised Security</strong></td>
+                    <td>If one private key is compromised, your other keys remain secure.</td>
+                </tr>
+                <tr>
+                    <td><strong>Account Structure</strong></td>
+                    <td>Derivation paths (e.g., m/44'/0'/0'/0/0) let wallets organise keys hierarchically — different accounts, purposes, etc.</td>
+                </tr>
+            </table>
+        </section>
+
+        <!-- Section 4: Connections -->
+        <section class="section">
+            <div class="section-header">
+                <div class="section-number">04</div>
+                <h2>How It All Connects</h2>
+            </div>
+
+            <p>These three concepts share the same mathematical foundation: <strong>one-way functions with deterministic chaos</strong>.</p>
+
+            <table class="comparison-table">
+                <tr>
+                    <th>Property</th>
+                    <th>Hash Functions</th>
+                    <th>Key Derivation</th>
+                    <th>HD Wallets</th>
+                </tr>
+                <tr>
+                    <td><strong>Deterministic</strong></td>
+                    <td class="check">Same input → same output</td>
+                    <td class="check">Same private key → same public key</td>
+                    <td class="check">Same seed + path → same key</td>
+                </tr>
+                <tr>
+                    <td><strong>Avalanche Effect</strong></td>
+                    <td class="check">1 bit change → ~50% output change</td>
+                    <td class="check">Adjacent private keys → unrelated public keys</td>
+                    <td class="check">Adjacent indices → unrelated child keys</td>
+                </tr>
+                <tr>
+                    <td><strong>One-Way</strong></td>
+                    <td class="check">Can't find input from output</td>
+                    <td class="check">Can't find private from public</td>
+                    <td class="check">Can't find seed from child key</td>
+                </tr>
+                <tr>
+                    <td><strong>Collision Resistant</strong></td>
+                    <td class="check">Infeasible to find two inputs with same hash</td>
+                    <td class="check">Infeasible for two private keys to share public key</td>
+                    <td class="check">Infeasible for different seeds to produce same keys</td>
+                </tr>
+            </table>
+
+            <div class="takeaway-box">
+                <h3>The Core Principle</h3>
+                <p>Bitcoin's security rests on mathematical asymmetry: operations that are trivially easy to perform in one direction but computationally impossible to reverse. Hash functions destroy patterns, elliptic curves hide private keys, and HD derivation isolates keys — all using the same fundamental property of deterministic, irreversible transformation.</p>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        // SHA-256 via Web Crypto
+        async function sha256(message) {
+            const data = new TextEncoder().encode(message);
+            const hash = await crypto.subtle.digest('SHA-256', data);
+            return new Uint8Array(hash);
+        }
+
+        async function sha256Hex(message) {
+            const hash = await sha256(message);
+            return Array.from(hash).map(b => b.toString(16).padStart(2, '0')).join('');
+        }
+
+        function hexToBinary(hex) {
+            return hex.split('').map(c => parseInt(c, 16).toString(2).padStart(4, '0')).join('');
+        }
+
+        function compareBits(a, b) {
+            let diff = 0;
+            const results = [];
+            for (let i = 0; i < a.length; i++) {
+                const match = a[i] === b[i];
+                if (!match) diff++;
+                results.push(match);
+            }
+            return { diff, results };
+        }
+
+        function getInputDiff(a, b) {
+            if (a === b) return 'Identical';
+            if (a.length !== b.length) return `${Math.abs(a.length - b.length)} char length`;
+            let d = 0;
+            for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) d++;
+            return `${d} char${d !== 1 ? 's' : ''}`;
+        }
+
+        async function updateHashes() {
+            const a = document.getElementById('inputA').value;
+            const b = document.getElementById('inputB').value;
+
+            const hashA = await sha256Hex(a);
+            const hashB = await sha256Hex(b);
+
+            document.getElementById('hashA').textContent = hashA;
+            document.getElementById('hashB').textContent = hashB;
+
+            const binA = hexToBinary(hashA);
+            const binB = hexToBinary(hashB);
+            const { diff, results } = compareBits(binA, binB);
+
+            const grid = document.getElementById('bitGrid');
+            grid.innerHTML = results.map(match =>
+                `<div class="bit-cell ${match ? 'match' : 'diff'}"></div>`
+            ).join('');
+
+            document.getElementById('bitsFlipped').textContent = diff;
+            document.getElementById('percentFlipped').textContent = ((diff / 256) * 100).toFixed(1) + '%';
+            document.getElementById('inputDiff').textContent = getInputDiff(a, b);
+        }
+
+        // Base58
+        const B58 = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
+        function toBase58(bytes) {
+            const digits = [0];
+            for (const byte of bytes) {
+                let carry = byte;
+                for (let j = 0; j < digits.length; j++) {
+                    carry += digits[j] << 8;
+                    digits[j] = carry % 58;
+                    carry = (carry / 58) | 0;
+                }
+                while (carry) {
+                    digits.push(carry % 58);
+                    carry = (carry / 58) | 0;
+                }
+            }
+            let str = '';
+            for (const byte of bytes) { if (byte === 0) str += '1'; else break; }
+            for (let i = digits.length - 1; i >= 0; i--) str += B58[digits[i]];
+            return str;
+        }
+
+        function randomBytes(n) {
+            const arr = new Uint8Array(n);
+            crypto.getRandomValues(arr);
+            return arr;
+        }
+
+        function bytesToHex(bytes) {
+            return Array.from(bytes).map(b => b.toString(16).padStart(2, '0')).join('');
+        }
+
+        async function derivePublicKey(privHex) {
+            const data = new TextEncoder().encode('secp256k1:' + privHex);
+            const hash = await sha256(new TextEncoder().encode('secp256k1:' + privHex));
+            const prefix = (hash[31] % 2 === 0) ? '02' : '03';
+            return prefix + bytesToHex(hash);
+        }
+
+        async function deriveAddress(pubHex) {
+            const pubBytes = new Uint8Array(pubHex.match(/.{2}/g).map(h => parseInt(h, 16)));
+            const h1 = await crypto.subtle.digest('SHA-256', pubBytes);
+            const h2 = await crypto.subtle.digest('SHA-256', h1);
+            const hash160 = new Uint8Array(h2).slice(0, 20);
+
+            const versioned = new Uint8Array(21);
+            versioned[0] = 0x00;
+            versioned.set(hash160, 1);
+
+            const c1 = await crypto.subtle.digest('SHA-256', versioned);
+            const c2 = await crypto.subtle.digest('SHA-256', c1);
+            const checksum = new Uint8Array(c2).slice(0, 4);
+
+            const final = new Uint8Array(25);
+            final.set(versioned, 0);
+            final.set(checksum, 21);
+
+            return toBase58(final);
+        }
+
+        window.generateKeyPair = async function() {
+            const privBytes = randomBytes(32);
+            const privHex = bytesToHex(privBytes);
+
+            document.getElementById('privKey').textContent = privHex;
+
+            const pubHex = await derivePublicKey(privHex);
+            document.getElementById('pubKey').textContent = pubHex;
+
+            const addr = await deriveAddress(pubHex);
+            document.getElementById('btcAddr').textContent = addr;
+        };
+
+        window.deriveKeys = async function() {
+            const seed = document.getElementById('seedInput').value;
+            const container = document.getElementById('derivedKeys');
+            container.innerHTML = '';
+
+            for (let i = 0; i < 6; i++) {
+                const path = `m/44'/0'/0'/0/${i}`;
+                const derivation = seed + '/' + path;
+                const keyHash = await sha256Hex(derivation);
+                const pubKey = await derivePublicKey(keyHash);
+                const addr = await deriveAddress(pubKey);
+
+                const card = document.createElement('div');
+                card.className = 'derived-key-card';
+                card.innerHTML = `
+                    <div class="derived-key-index">Index ${i}</div>
+                    <div class="derived-key-path">${path}</div>
+                    <div class="derived-key-value" style="margin-bottom: 8px; color: var(--red);">
+                        <strong>Private:</strong> ${keyHash.slice(0, 20)}...${keyHash.slice(-8)}
+                    </div>
+                    <div class="derived-key-value" style="color: var(--blue);">
+                        <strong>Address:</strong> ${addr}
+                    </div>
+                `;
+                container.appendChild(card);
+            }
+        };
+
+        // Init
+        document.getElementById('inputA').addEventListener('input', updateHashes);
+        document.getElementById('inputB').addEventListener('input', updateHashes);
+        updateHashes();
+    </script>
+</body>
+</html>

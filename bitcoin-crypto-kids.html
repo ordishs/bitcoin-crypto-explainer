@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bitcoin Secret Codes - For Kids!</title>
+    <style>
+        :root {
+            --bg-main: #1a1a2e;
+            --bg-card: #16213e;
+            --bg-input: #0f3460;
+            --text-main: #ffffff;
+            --text-soft: #b8c5d6;
+            --orange: #f7931a;
+            --yellow: #ffd700;
+            --pink: #ff6b9d;
+            --purple: #a855f7;
+            --blue: #38bdf8;
+            --green: #4ade80;
+            --red: #f87171;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Comic Sans MS', 'Chalkboard', cursive, sans-serif;
+            background: linear-gradient(135deg, var(--bg-main) 0%, #0f0f23 100%);
+            color: var(--text-main);
+            line-height: 1.7;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            background: linear-gradient(90deg, var(--orange), var(--yellow));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle {
+            text-align: center;
+            font-size: 1.3rem;
+            color: var(--text-soft);
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: var(--bg-card);
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 25px;
+            border: 3px solid transparent;
+            transition: border-color 0.3s;
+        }
+
+        .card:hover {
+            border-color: var(--orange);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .card-icon {
+            font-size: 3rem;
+        }
+
+        h2 {
+            font-size: 1.6rem;
+            color: var(--yellow);
+        }
+
+        .story-box {
+            background: linear-gradient(135deg, var(--bg-input), #1e3a5f);
+            border-radius: 15px;
+            padding: 20px;
+            margin: 20px 0;
+            border-left: 5px solid var(--purple);
+        }
+
+        .story-box h3 {
+            color: var(--pink);
+            margin-bottom: 10px;
+            font-size: 1.2rem;
+        }
+
+        .demo-box {
+            background: var(--bg-input);
+            border-radius: 15px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+
+        label {
+            display: block;
+            color: var(--blue);
+            margin-bottom: 8px;
+            font-size: 1.1rem;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 15px;
+            font-size: 1.2rem;
+            border: 3px solid var(--purple);
+            border-radius: 10px;
+            background: var(--bg-main);
+            color: var(--text-main);
+            font-family: inherit;
+            margin-bottom: 15px;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: var(--orange);
+            box-shadow: 0 0 20px rgba(247, 147, 26, 0.3);
+        }
+
+        .magic-output {
+            background: var(--bg-main);
+            border: 3px solid var(--green);
+            border-radius: 10px;
+            padding: 15px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+            word-break: break-all;
+            min-height: 60px;
+        }
+
+        .comparison-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        @media (max-width: 600px) {
+            .comparison-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .result-box {
+            text-align: center;
+            padding: 20px;
+            border-radius: 15px;
+            margin: 20px 0;
+        }
+
+        .result-box.amazing {
+            background: linear-gradient(135deg, var(--purple), var(--pink));
+        }
+
+        .result-number {
+            font-size: 3rem;
+            font-weight: bold;
+        }
+
+        .result-label {
+            font-size: 1.1rem;
+        }
+
+        .blocks-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px;
+            justify-content: center;
+            margin: 20px 0;
+            padding: 15px;
+            background: var(--bg-main);
+            border-radius: 10px;
+        }
+
+        .block {
+            width: 12px;
+            height: 12px;
+            border-radius: 3px;
+            transition: all 0.3s;
+        }
+
+        .block.same {
+            background: var(--green);
+        }
+
+        .block.different {
+            background: var(--red);
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+        }
+
+        button {
+            background: linear-gradient(135deg, var(--orange), var(--yellow));
+            color: var(--bg-main);
+            border: none;
+            padding: 15px 30px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            font-family: inherit;
+            transition: transform 0.2s, box-shadow 0.2s;
+            display: block;
+            margin: 20px auto;
+        }
+
+        button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 30px rgba(247, 147, 26, 0.5);
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        .key-chain {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .key-step {
+            background: var(--bg-main);
+            border-radius: 15px;
+            padding: 20px;
+            width: 100%;
+            max-width: 500px;
+            text-align: center;
+        }
+
+        .key-step.secret {
+            border: 3px solid var(--red);
+        }
+
+        .key-step.shareable {
+            border: 3px solid var(--green);
+        }
+
+        .key-step.address {
+            border: 3px solid var(--blue);
+        }
+
+        .key-emoji {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .key-label {
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .key-label.secret { color: var(--red); }
+        .key-label.shareable { color: var(--green); }
+        .key-label.address { color: var(--blue); }
+
+        .key-value {
+            font-family: 'Courier New', monospace;
+            font-size: 0.75rem;
+            word-break: break-all;
+            color: var(--text-soft);
+            background: var(--bg-input);
+            padding: 10px;
+            border-radius: 8px;
+            margin-top: 10px;
+        }
+
+        .arrow-down {
+            font-size: 2rem;
+            color: var(--purple);
+        }
+
+        .magic-word {
+            color: var(--pink);
+            font-size: 0.9rem;
+        }
+
+        .wallet-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .wallet-key {
+            background: var(--bg-main);
+            border: 2px solid var(--purple);
+            border-radius: 12px;
+            padding: 15px;
+            text-align: center;
+        }
+
+        .wallet-key-number {
+            font-size: 2rem;
+            color: var(--yellow);
+        }
+
+        .wallet-key-code {
+            font-family: 'Courier New', monospace;
+            font-size: 0.7rem;
+            color: var(--text-soft);
+            word-break: break-all;
+            margin-top: 10px;
+        }
+
+        .fun-fact {
+            background: linear-gradient(135deg, var(--blue), var(--purple));
+            border-radius: 15px;
+            padding: 20px;
+            margin: 20px 0;
+            text-align: center;
+        }
+
+        .fun-fact h3 {
+            margin-bottom: 10px;
+        }
+
+        .big-idea {
+            background: linear-gradient(135deg, var(--orange), var(--pink), var(--purple));
+            border-radius: 20px;
+            padding: 30px;
+            text-align: center;
+            margin: 30px 0;
+        }
+
+        .big-idea h2 {
+            color: white;
+            margin-bottom: 15px;
+        }
+
+        .big-idea p {
+            font-size: 1.2rem;
+        }
+
+        .legend {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin: 15px 0;
+            flex-wrap: wrap;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .legend-color {
+            width: 20px;
+            height: 20px;
+            border-radius: 4px;
+        }
+
+        .legend-color.green { background: var(--green); }
+        .legend-color.red { background: var(--red); }
+
+        ul {
+            margin-left: 25px;
+            margin-top: 10px;
+        }
+
+        li {
+            margin-bottom: 8px;
+        }
+
+        .emoji-list {
+            list-style: none;
+            margin-left: 0;
+        }
+
+        .emoji-list li {
+            padding-left: 30px;
+            position: relative;
+        }
+
+        .emoji-list li::before {
+            position: absolute;
+            left: 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Bitcoin Secret Codes!</h1>
+        <p class="subtitle">Learn how magic maths keeps Bitcoin safe</p>
+
+        <!-- Section 1: Hash Functions -->
+        <div class="card">
+            <div class="card-header">
+                <span class="card-icon">🎰</span>
+                <h2>The Magic Scrambling Machine</h2>
+            </div>
+
+            <p>Imagine you have a <strong>magic machine</strong> that can turn ANY message into a secret code. No matter what you put in - a word, a sentence, or even a whole book - it always comes out as a code that's exactly 64 letters and numbers long!</p>
+
+            <div class="story-box">
+                <h3>🧁 Think of it like a Cake Mixer!</h3>
+                <p>Imagine putting ingredients into a cake mixer:</p>
+                <ul class="emoji-list">
+                    <li style="--emoji: '🥚'">Put in eggs, flour, and sugar</li>
+                    <li style="--emoji: '🔄'">Mix it all up</li>
+                    <li style="--emoji: '🎂'">Out comes cake batter!</li>
+                </ul>
+                <p style="margin-top: 15px;">Now here's the <strong>magical part</strong>: if you add just ONE extra grain of sugar, you don't get "almost the same" batter - you get something that looks <em>completely different</em>!</p>
+                <p style="margin-top: 10px; color: var(--pink);">That's exactly how Bitcoin's scrambling machine works!</p>
+            </div>
+
+            <h3 style="color: var(--blue); margin: 20px 0 10px;">Try the Magic Machine!</h3>
+            <div class="demo-box">
+                <div class="comparison-grid">
+                    <div>
+                        <label>Type something here:</label>
+                        <input type="text" id="input1" value="hello" placeholder="Type anything...">
+                        <div class="magic-output" id="hash1">-</div>
+                    </div>
+                    <div>
+                        <label>Now type something slightly different:</label>
+                        <input type="text" id="input2" value="Hello" placeholder="Change just one letter...">
+                        <div class="magic-output" id="hash2">-</div>
+                    </div>
+                </div>
+
+                <p style="text-align: center; margin: 20px 0; color: var(--text-soft);">
+                    Each tiny square below is one piece of the secret code.<br>
+                    Watch how many change when you change just ONE letter!
+                </p>
+
+                <div class="legend">
+                    <div class="legend-item">
+                        <div class="legend-color green"></div>
+                        <span>Same</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color red"></div>
+                        <span>Different!</span>
+                    </div>
+                </div>
+
+                <div class="blocks-container" id="blocks"></div>
+
+                <div class="result-box amazing">
+                    <div class="result-number" id="percentChanged">-</div>
+                    <div class="result-label">of the code changed!</div>
+                </div>
+            </div>
+
+            <div class="fun-fact">
+                <h3>🤯 Mind-Blowing Fact!</h3>
+                <p>Even if you just change a tiny "h" to a big "H", about <strong>HALF</strong> of the entire secret code changes! That's 128 out of 256 pieces!</p>
+            </div>
+        </div>
+
+        <!-- Section 2: Keys -->
+        <div class="card">
+            <div class="card-header">
+                <span class="card-icon">🔐</span>
+                <h2>Your Secret Key & Your Mailbox</h2>
+            </div>
+
+            <p>In Bitcoin, you have TWO special things:</p>
+            <ul class="emoji-list">
+                <li>🔴 A <strong>SECRET KEY</strong> - like a password that only YOU know</li>
+                <li>🟢 A <strong>MAILBOX ADDRESS</strong> - that you can share with everyone!</li>
+            </ul>
+
+            <div class="story-box">
+                <h3>📬 Think of it like a Magic Mailbox!</h3>
+                <p>Imagine you have a special mailbox on your street:</p>
+                <ul class="emoji-list">
+                    <li>Anyone can see your mailbox and put letters (Bitcoin) in it</li>
+                    <li>But ONLY you have the special key to open it and take things out!</li>
+                    <li>Even though everyone can see the mailbox, nobody can guess your key</li>
+                </ul>
+                <p style="margin-top: 15px; color: var(--pink);">Your secret key makes a public address, but you can NEVER figure out the secret key just by looking at the address!</p>
+            </div>
+
+            <div class="story-box">
+                <h3>🎨 Or think of it like a Signature!</h3>
+                <p>You know how your signature is unique to you?</p>
+                <ul class="emoji-list">
+                    <li>Everyone can SEE your signature</li>
+                    <li>Everyone can CHECK if it's really yours</li>
+                    <li>But nobody else can COPY it perfectly!</li>
+                </ul>
+                <p style="margin-top: 15px;">Your Bitcoin secret key is like that - it proves the Bitcoin is yours!</p>
+            </div>
+
+            <h3 style="color: var(--blue); margin: 20px 0 10px;">Make Your Own Keys!</h3>
+            <div class="demo-box">
+                <button onclick="generateKeys()">🎲 Generate Magic Keys!</button>
+
+                <div class="key-chain">
+                    <div class="key-step secret">
+                        <div class="key-emoji">🔴</div>
+                        <div class="key-label secret">SECRET KEY (Never share this!)</div>
+                        <p style="font-size: 0.9rem; color: var(--text-soft);">This is like your super-secret password</p>
+                        <div class="key-value" id="secretKey">Click the button above!</div>
+                    </div>
+
+                    <div class="arrow-down">⬇️</div>
+                    <div class="magic-word">Magic Maths! ✨</div>
+
+                    <div class="key-step shareable">
+                        <div class="key-emoji">🟢</div>
+                        <div class="key-label shareable">PUBLIC KEY (Made from secret key)</div>
+                        <p style="font-size: 0.9rem; color: var(--text-soft);">This proves you own the secret key</p>
+                        <div class="key-value" id="publicKey">-</div>
+                    </div>
+
+                    <div class="arrow-down">⬇️</div>
+                    <div class="magic-word">More Magic! ✨</div>
+
+                    <div class="key-step address">
+                        <div class="key-emoji">📬</div>
+                        <div class="key-label address">BITCOIN ADDRESS (Share with friends!)</div>
+                        <p style="font-size: 0.9rem; color: var(--text-soft);">People send Bitcoin here</p>
+                        <div class="key-value" id="btcAddress">-</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="fun-fact">
+                <h3>🔒 Why is this safe?</h3>
+                <p>Going from secret key → address is EASY (a computer does it in a split second).<br>
+                But going backwards from address → secret key is <strong>IMPOSSIBLE</strong>!<br>
+                It would take all the computers in the world billions of years to guess!</p>
+            </div>
+        </div>
+
+        <!-- Section 3: HD Wallets -->
+        <div class="card">
+            <div class="card-header">
+                <span class="card-icon">🌳</span>
+                <h2>One Seed, Infinite Keys!</h2>
+            </div>
+
+            <p>Here's something really cool: you can remember just <strong>ONE secret phrase</strong> (called a "seed"), and it can create THOUSANDS of different keys!</p>
+
+            <div class="story-box">
+                <h3>🌱 Think of it like a Magic Tree!</h3>
+                <p>Imagine planting a magic seed:</p>
+                <ul class="emoji-list">
+                    <li>🌱 You plant ONE seed in the ground</li>
+                    <li>🌳 A tree grows with MANY different branches</li>
+                    <li>🍎 Each branch has completely different fruit!</li>
+                </ul>
+                <p style="margin-top: 15px;">Even though all the fruit comes from the same seed, an apple on one branch looks <em>nothing like</em> the orange on another branch!</p>
+                <p style="margin-top: 10px; color: var(--pink);">If someone finds one piece of fruit, they can't figure out what's on the other branches!</p>
+            </div>
+
+            <div class="story-box">
+                <h3>📖 Or like a Magic Recipe Book!</h3>
+                <p>Imagine a special recipe book:</p>
+                <ul class="emoji-list">
+                    <li>Page 1 has a secret starting number</li>
+                    <li>Each page tells you how to make the next recipe</li>
+                    <li>Recipe #5 looks NOTHING like Recipe #6!</li>
+                </ul>
+                <p style="margin-top: 15px;">If you lose the book but remember page 1, you can recreate ALL the recipes. But if someone only sees one recipe, they can't figure out the others!</p>
+            </div>
+
+            <h3 style="color: var(--blue); margin: 20px 0 10px;">Watch the Magic Tree Grow!</h3>
+            <div class="demo-box">
+                <label>Type your magic seed words:</label>
+                <input type="text" id="seedWords" value="apple banana cherry" placeholder="Type some words...">
+                <button onclick="growTree()">🌱 Grow the Magic Tree!</button>
+
+                <p style="text-align: center; margin: 20px 0; color: var(--text-soft);">
+                    Look! Each "branch" (key) looks completely different,<br>
+                    even though they all came from the same seed!
+                </p>
+
+                <div class="wallet-grid" id="treeKeys">
+                    <div class="wallet-key">
+                        <div class="wallet-key-number">🌱</div>
+                        <p>Type a seed and click the button!</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="fun-fact">
+                <h3>💡 Why is this useful?</h3>
+                <ul style="text-align: left; display: inline-block;">
+                    <li><strong>Easy backup:</strong> Remember one phrase, recover ALL your keys!</li>
+                    <li><strong>Privacy:</strong> Nobody can tell your addresses are connected</li>
+                    <li><strong>Safety:</strong> If one key is found, your others are still safe!</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Big Takeaway -->
+        <div class="big-idea">
+            <h2>🎯 The Big Idea!</h2>
+            <p>Bitcoin uses <strong>magic maths</strong> that's easy to do one way but impossible to reverse.</p>
+            <p style="margin-top: 15px;">This means:</p>
+            <p style="margin-top: 10px; font-size: 1.3rem;">
+                ✅ You can PROVE you own Bitcoin<br>
+                ✅ Nobody can STEAL your Bitcoin<br>
+                ✅ Nobody can FAKE being you
+            </p>
+            <p style="margin-top: 20px; font-size: 1rem; opacity: 0.9;">
+                All because tiny changes make HUGE differences in the secret codes!
+            </p>
+        </div>
+
+        <!-- Quiz Section -->
+        <div class="card">
+            <div class="card-header">
+                <span class="card-icon">🧠</span>
+                <h2>Quick Quiz!</h2>
+            </div>
+
+            <div class="story-box">
+                <h3>Question 1:</h3>
+                <p>If you change just ONE letter in a message, how much of the secret code changes?</p>
+                <p style="margin-top: 10px; color: var(--green);"><strong>Answer:</strong> About HALF (50%) of it!</p>
+            </div>
+
+            <div class="story-box">
+                <h3>Question 2:</h3>
+                <p>Can someone figure out your secret key by looking at your Bitcoin address?</p>
+                <p style="margin-top: 10px; color: var(--green);"><strong>Answer:</strong> NO! It's impossible - it would take billions of years!</p>
+            </div>
+
+            <div class="story-box">
+                <h3>Question 3:</h3>
+                <p>If you have a "seed phrase", how many keys can you create?</p>
+                <p style="margin-top: 10px; color: var(--green);"><strong>Answer:</strong> As many as you want - thousands or even millions!</p>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // SHA-256 using Web Crypto API
+        async function sha256Hex(message) {
+            const msgBuffer = new TextEncoder().encode(message);
+            const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
+            const hashArray = new Uint8Array(hashBuffer);
+            return Array.from(hashArray).map(b => b.toString(16).padStart(2, '0')).join('');
+        }
+
+        // Convert hex to binary
+        function hexToBinary(hex) {
+            return hex.split('').map(char =>
+                parseInt(char, 16).toString(2).padStart(4, '0')
+            ).join('');
+        }
+
+        // Compare bits
+        function compareBits(bin1, bin2) {
+            let differences = 0;
+            const comparison = [];
+            for (let i = 0; i < bin1.length; i++) {
+                const same = bin1[i] === bin2[i];
+                if (!same) differences++;
+                comparison.push(same);
+            }
+            return { differences, comparison };
+        }
+
+        // Update the hash comparison
+        async function updateComparison() {
+            const input1 = document.getElementById('input1').value;
+            const input2 = document.getElementById('input2').value;
+
+            const hash1 = await sha256Hex(input1);
+            const hash2 = await sha256Hex(input2);
+
+            document.getElementById('hash1').textContent = hash1;
+            document.getElementById('hash2').textContent = hash2;
+
+            const bin1 = hexToBinary(hash1);
+            const bin2 = hexToBinary(hash2);
+            const { differences, comparison } = compareBits(bin1, bin2);
+
+            // Update blocks
+            const blocksContainer = document.getElementById('blocks');
+            blocksContainer.innerHTML = comparison.map(same =>
+                `<div class="block ${same ? 'same' : 'different'}"></div>`
+            ).join('');
+
+            // Update percentage
+            const percent = ((differences / 256) * 100).toFixed(0);
+            document.getElementById('percentChanged').textContent = percent + '%';
+        }
+
+        // Generate random hex
+        function randomHex(length) {
+            const array = new Uint8Array(length);
+            crypto.getRandomValues(array);
+            return Array.from(array).map(b => b.toString(16).padStart(2, '0')).join('');
+        }
+
+        // Base58 alphabet
+        const BASE58 = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
+
+        function toBase58(bytes) {
+            const digits = [0];
+            for (let i = 0; i < bytes.length; i++) {
+                let carry = bytes[i];
+                for (let j = 0; j < digits.length; j++) {
+                    carry += digits[j] << 8;
+                    digits[j] = carry % 58;
+                    carry = (carry / 58) | 0;
+                }
+                while (carry > 0) {
+                    digits.push(carry % 58);
+                    carry = (carry / 58) | 0;
+                }
+            }
+            let result = '';
+            for (let i = 0; i < bytes.length && bytes[i] === 0; i++) result += '1';
+            for (let i = digits.length - 1; i >= 0; i--) result += BASE58[digits[i]];
+            return result;
+        }
+
+        // Generate keys
+        window.generateKeys = async function() {
+            // Secret key (random 32 bytes)
+            const secretKey = randomHex(32);
+            document.getElementById('secretKey').textContent = secretKey;
+
+            // Public key (simulated)
+            const pubData = new TextEncoder().encode('pub:' + secretKey);
+            const pubHash = await crypto.subtle.digest('SHA-256', pubData);
+            const pubArray = new Uint8Array(pubHash);
+            const prefix = (pubArray[31] % 2 === 0) ? '02' : '03';
+            const publicKey = prefix + Array.from(pubArray).map(b => b.toString(16).padStart(2, '0')).join('');
+            document.getElementById('publicKey').textContent = publicKey;
+
+            // Address
+            const addrData = new Uint8Array(publicKey.match(/.{2}/g).map(b => parseInt(b, 16)));
+            const hash1 = await crypto.subtle.digest('SHA-256', addrData);
+            const hash2 = await crypto.subtle.digest('SHA-256', hash1);
+            const hash160 = new Uint8Array(hash2).slice(0, 20);
+
+            const versioned = new Uint8Array(21);
+            versioned[0] = 0x00;
+            versioned.set(hash160, 1);
+
+            const check1 = await crypto.subtle.digest('SHA-256', versioned);
+            const check2 = await crypto.subtle.digest('SHA-256', check1);
+            const checksum = new Uint8Array(check2).slice(0, 4);
+
+            const final = new Uint8Array(25);
+            final.set(versioned, 0);
+            final.set(checksum, 21);
+
+            document.getElementById('btcAddress').textContent = toBase58(final);
+        };
+
+        // Grow tree (HD wallet demo)
+        window.growTree = async function() {
+            const seed = document.getElementById('seedWords').value;
+            const container = document.getElementById('treeKeys');
+            container.innerHTML = '';
+
+            const fruits = ['🍎', '🍊', '🍋', '🍇', '🍓', '🍑'];
+
+            for (let i = 0; i < 6; i++) {
+                const path = seed + '/branch/' + i;
+                const hash = await sha256Hex(path);
+
+                // Generate address for this branch
+                const pubData = new TextEncoder().encode('pub:' + hash);
+                const pubHash = await crypto.subtle.digest('SHA-256', pubData);
+                const pubArray = new Uint8Array(pubHash);
+                const prefix = (pubArray[31] % 2 === 0) ? '02' : '03';
+                const publicKey = prefix + Array.from(pubArray).map(b => b.toString(16).padStart(2, '0')).join('');
+
+                const addrData = new Uint8Array(publicKey.match(/.{2}/g).map(b => parseInt(b, 16)));
+                const h1 = await crypto.subtle.digest('SHA-256', addrData);
+                const h2 = await crypto.subtle.digest('SHA-256', h1);
+                const h160 = new Uint8Array(h2).slice(0, 20);
+
+                const versioned = new Uint8Array(21);
+                versioned[0] = 0x00;
+                versioned.set(h160, 1);
+
+                const c1 = await crypto.subtle.digest('SHA-256', versioned);
+                const c2 = await crypto.subtle.digest('SHA-256', c1);
+                const checksum = new Uint8Array(c2).slice(0, 4);
+
+                const final = new Uint8Array(25);
+                final.set(versioned, 0);
+                final.set(checksum, 21);
+
+                const address = toBase58(final);
+
+                const keyDiv = document.createElement('div');
+                keyDiv.className = 'wallet-key';
+                keyDiv.innerHTML = `
+                    <div class="wallet-key-number">${fruits[i]} Branch #${i + 1}</div>
+                    <div class="wallet-key-code">${address}</div>
+                `;
+                container.appendChild(keyDiv);
+            }
+        };
+
+        // Initialize
+        document.getElementById('input1').addEventListener('input', updateComparison);
+        document.getElementById('input2').addEventListener('input', updateComparison);
+        updateComparison();
+    </script>
+</body>
+</html>
