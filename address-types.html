@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Address Types - Bitcoin Explained</title>
+    <style>
+        :root { --bg-dark: #0a0a0f; --bg-card: #12121a; --bg-elevated: #1a1a24; --bg-input: #0d0d14; --text-primary: #f0f0f5; --text-secondary: #8888a0; --accent-orange: #f7931a; --accent-green: #10b981; --accent-red: #ef4444; --accent-blue: #3b82f6; --accent-purple: #8b5cf6; --border: #2a2a3a; }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: var(--bg-dark); color: var(--text-primary); line-height: 1.7; padding: 20px; max-width: 900px; margin: 0 auto; }
+        .back-link { color: var(--accent-orange); text-decoration: none; margin-bottom: 20px; display: inline-block; }
+        h1 { font-size: 2.5rem; margin-bottom: 10px; background: linear-gradient(135deg, var(--accent-blue), var(--accent-green)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .subtitle { color: var(--text-secondary); font-size: 1.2rem; margin-bottom: 30px; }
+        .section { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 30px; margin-bottom: 25px; }
+        h2 { color: var(--accent-orange); margin-bottom: 15px; }
+        h3 { color: var(--accent-blue); margin: 20px 0 10px; }
+        p { color: var(--text-secondary); margin-bottom: 15px; }
+        .info-box { background: rgba(59, 130, 246, 0.1); border: 1px solid rgba(59, 130, 246, 0.3); border-radius: 8px; padding: 15px; margin: 15px 0; }
+        .success-box { background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.3); border-radius: 8px; padding: 15px; margin: 15px 0; }
+        .warning-box { background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.3); border-radius: 8px; padding: 15px; margin: 15px 0; }
+        code { background: var(--bg-elevated); padding: 2px 6px; border-radius: 4px; font-family: monospace; color: var(--accent-orange); font-size: 0.9rem; }
+        ul { margin: 15px 0 15px 20px; color: var(--text-secondary); }
+        li { margin-bottom: 8px; }
+        .address-card { background: var(--bg-input); border-radius: 12px; padding: 25px; margin: 20px 0; border-left: 4px solid var(--accent-orange); }
+        .address-card.legacy { border-left-color: var(--accent-red); }
+        .address-card.p2sh { border-left-color: var(--accent-purple); }
+        .address-card.segwit { border-left-color: var(--accent-blue); }
+        .address-card.taproot { border-left-color: var(--accent-green); }
+        .address-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; flex-wrap: wrap; gap: 10px; }
+        .address-type { font-size: 1.2rem; font-weight: 700; color: var(--text-primary); }
+        .address-badge { padding: 4px 12px; border-radius: 20px; font-size: 0.75rem; font-weight: 600; }
+        .badge-legacy { background: rgba(239, 68, 68, 0.2); color: var(--accent-red); }
+        .badge-ok { background: rgba(139, 92, 246, 0.2); color: var(--accent-purple); }
+        .badge-good { background: rgba(59, 130, 246, 0.2); color: var(--accent-blue); }
+        .badge-best { background: rgba(16, 185, 129, 0.2); color: var(--accent-green); }
+        .address-example { font-family: monospace; font-size: 0.85rem; background: var(--bg-dark); padding: 12px; border-radius: 6px; word-break: break-all; margin: 10px 0; }
+        .address-prefix { color: var(--accent-orange); font-weight: 700; }
+        .address-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 15px; }
+        .address-stat { text-align: center; padding: 10px; background: var(--bg-dark); border-radius: 6px; }
+        .address-stat-value { font-weight: 700; color: var(--accent-orange); }
+        .address-stat-label { font-size: 0.75rem; color: var(--text-secondary); }
+        table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid var(--border); }
+        th { background: var(--bg-elevated); color: var(--text-primary); }
+        td { color: var(--text-secondary); }
+        .check { color: var(--accent-green); }
+        .cross { color: var(--accent-red); }
+    </style>
+</head>
+<body>
+    <a href="index.html" class="back-link">← Back to all topics</a>
+    <h1>Bitcoin Address Types</h1>
+    <p class="subtitle">Why addresses look different and which to use</p>
+
+    <div class="section">
+        <h2>Quick Recognition Guide</h2>
+        <table>
+            <tr>
+                <th>Starts With</th>
+                <th>Type</th>
+                <th>Recommendation</th>
+            </tr>
+            <tr>
+                <td><code>1...</code></td>
+                <td>Legacy (P2PKH)</td>
+                <td class="cross">Avoid if possible</td>
+            </tr>
+            <tr>
+                <td><code>3...</code></td>
+                <td>Script (P2SH / Wrapped SegWit)</td>
+                <td>Acceptable</td>
+            </tr>
+            <tr>
+                <td><code>bc1q...</code></td>
+                <td>Native SegWit (P2WPKH)</td>
+                <td class="check">Recommended</td>
+            </tr>
+            <tr>
+                <td><code>bc1p...</code></td>
+                <td>Taproot (P2TR)</td>
+                <td class="check">Best (newest)</td>
+            </tr>
+        </table>
+    </div>
+
+    <div class="section">
+        <h2>The Address Types Explained</h2>
+
+        <div class="address-card legacy">
+            <div class="address-header">
+                <span class="address-type">Legacy (P2PKH)</span>
+                <span class="address-badge badge-legacy">Oldest</span>
+            </div>
+            <p>The original Bitcoin address format from 2009. Still works but uses more block space = higher fees.</p>
+            <div class="address-example">
+                <span class="address-prefix">1</span>BvBMSEYstWetqTFn5Au4m4GFg7xJaNVN2
+            </div>
+            <div class="address-stats">
+                <div class="address-stat">
+                    <div class="address-stat-value">25-34</div>
+                    <div class="address-stat-label">Characters</div>
+                </div>
+                <div class="address-stat">
+                    <div class="address-stat-value">Base58</div>
+                    <div class="address-stat-label">Encoding</div>
+                </div>
+                <div class="address-stat">
+                    <div class="address-stat-value">High</div>
+                    <div class="address-stat-label">Fee Cost</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="address-card p2sh">
+            <div class="address-header">
+                <span class="address-type">P2SH / Wrapped SegWit</span>
+                <span class="address-badge badge-ok">Compatible</span>
+            </div>
+            <p>Pay-to-Script-Hash addresses, often used for multisig or wrapped SegWit (for compatibility with old systems).</p>
+            <div class="address-example">
+                <span class="address-prefix">3</span>J98t1WpEZ73CNmQviecrnyiWrnqRhWNLy
+            </div>
+            <div class="address-stats">
+                <div class="address-stat">
+                    <div class="address-stat-value">34</div>
+                    <div class="address-stat-label">Characters</div>
+                </div>
+                <div class="address-stat">
+                    <div class="address-stat-value">Base58</div>
+                    <div class="address-stat-label">Encoding</div>
+                </div>
+                <div class="address-stat">
+                    <div class="address-stat-value">Medium</div>
+                    <div class="address-stat-label">Fee Cost</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="address-card segwit">
+            <div class="address-header">
+                <span class="address-type">Native SegWit (P2WPKH)</span>
+                <span class="address-badge badge-good">Recommended</span>
+            </div>
+            <p>Segregated Witness addresses (2017). Smaller transactions = lower fees. Most wallets support this now.</p>
+            <div class="address-example">
+                <span class="address-prefix">bc1q</span>ar0srrr7xfkvy5l643lydnw9re59gtzzwf5mdq
+            </div>
+            <div class="address-stats">
+                <div class="address-stat">
+                    <div class="address-stat-value">42-62</div>
+                    <div class="address-stat-label">Characters</div>
+                </div>
+                <div class="address-stat">
+                    <div class="address-stat-value">Bech32</div>
+                    <div class="address-stat-label">Encoding</div>
+                </div>
+                <div class="address-stat">
+                    <div class="address-stat-value">Low</div>
+                    <div class="address-stat-label">Fee Cost</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="address-card taproot">
+            <div class="address-header">
+                <span class="address-type">Taproot (P2TR)</span>
+                <span class="address-badge badge-best">Newest</span>
+            </div>
+            <p>Activated in 2021. Best privacy, enables advanced smart contracts, lowest fees for complex transactions.</p>
+            <div class="address-example">
+                <span class="address-prefix">bc1p</span>5d7rjq7g6rdk2yhzks9smlaqtedr4dekq08ge8ztwac72sfr9rusxg3297
+            </div>
+            <div class="address-stats">
+                <div class="address-stat">
+                    <div class="address-stat-value">62</div>
+                    <div class="address-stat-label">Characters</div>
+                </div>
+                <div class="address-stat">
+                    <div class="address-stat-value">Bech32m</div>
+                    <div class="address-stat-label">Encoding</div>
+                </div>
+                <div class="address-stat">
+                    <div class="address-stat-value">Lowest</div>
+                    <div class="address-stat-label">Fee Cost</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>Why Different Types?</h2>
+        <p>Bitcoin evolves through <strong>soft forks</strong> — backwards-compatible upgrades. Each address type represents an improvement:</p>
+
+        <ul>
+            <li><strong>Legacy (2009):</strong> Original design, works everywhere</li>
+            <li><strong>P2SH (2012):</strong> Enabled complex scripts and multisig</li>
+            <li><strong>SegWit (2017):</strong> Fixed transaction malleability, reduced fees by ~40%</li>
+            <li><strong>Taproot (2021):</strong> Better privacy, Schnorr signatures, advanced scripting</li>
+        </ul>
+
+        <div class="info-box">
+            <strong>Backwards compatible:</strong> You can send from any address type to any other. A Legacy address can pay a Taproot address and vice versa.
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>Fee Comparison</h2>
+        <p>Sending a simple transaction (1 input, 2 outputs):</p>
+        <table>
+            <tr>
+                <th>Type</th>
+                <th>Size (vBytes)</th>
+                <th>Fee @ 50 sat/vB</th>
+                <th>Savings vs Legacy</th>
+            </tr>
+            <tr>
+                <td>Legacy</td>
+                <td>~225</td>
+                <td>11,250 sats</td>
+                <td>-</td>
+            </tr>
+            <tr>
+                <td>Wrapped SegWit</td>
+                <td>~165</td>
+                <td>8,250 sats</td>
+                <td class="check">27% less</td>
+            </tr>
+            <tr>
+                <td>Native SegWit</td>
+                <td>~140</td>
+                <td>7,000 sats</td>
+                <td class="check">38% less</td>
+            </tr>
+            <tr>
+                <td>Taproot</td>
+                <td>~140</td>
+                <td>7,000 sats</td>
+                <td class="check">38% less</td>
+            </tr>
+        </table>
+
+        <div class="success-box">
+            <strong>Simple rule:</strong> Use Native SegWit (<code>bc1q...</code>) or Taproot (<code>bc1p...</code>) for lower fees. Only use Legacy if you must interact with old systems that don't support newer formats.
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>Address Reuse Warning</h2>
+        <div class="warning-box">
+            <strong>Don't reuse addresses!</strong>
+            <ul style="margin-top: 10px;">
+                <li><strong>Privacy:</strong> Reusing addresses links all your transactions together</li>
+                <li><strong>Security:</strong> After spending, the public key is revealed. Quantum computers (future) could theoretically derive the private key</li>
+            </ul>
+            <p style="margin-top: 10px;">Good wallets automatically generate new addresses for each transaction.</p>
+        </div>
+    </div>
+</body>
+</html>

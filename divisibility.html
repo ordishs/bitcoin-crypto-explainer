@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Satoshis & Divisibility - Bitcoin Explained</title>
+    <style>
+        :root { --bg-dark: #0a0a0f; --bg-card: #12121a; --bg-elevated: #1a1a24; --bg-input: #0d0d14; --text-primary: #f0f0f5; --text-secondary: #8888a0; --accent-orange: #f7931a; --accent-green: #10b981; --accent-blue: #3b82f6; --accent-purple: #8b5cf6; --border: #2a2a3a; }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: var(--bg-dark); color: var(--text-primary); line-height: 1.7; padding: 20px; max-width: 900px; margin: 0 auto; }
+        .back-link { color: var(--accent-orange); text-decoration: none; margin-bottom: 20px; display: inline-block; }
+        h1 { font-size: 2.5rem; margin-bottom: 10px; background: linear-gradient(135deg, var(--accent-orange), var(--accent-purple)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .subtitle { color: var(--text-secondary); font-size: 1.2rem; margin-bottom: 30px; }
+        .section { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 30px; margin-bottom: 25px; }
+        h2 { color: var(--accent-orange); margin-bottom: 15px; }
+        h3 { color: var(--accent-blue); margin: 20px 0 10px; }
+        p { color: var(--text-secondary); margin-bottom: 15px; }
+        .info-box { background: rgba(59, 130, 246, 0.1); border: 1px solid rgba(59, 130, 246, 0.3); border-radius: 8px; padding: 15px; margin: 15px 0; }
+        .success-box { background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.3); border-radius: 8px; padding: 15px; margin: 15px 0; }
+        code { background: var(--bg-elevated); padding: 2px 6px; border-radius: 4px; font-family: monospace; color: var(--accent-orange); }
+        .demo-container { background: var(--bg-elevated); border-radius: 10px; padding: 25px; margin: 20px 0; }
+        .converter { display: grid; grid-template-columns: 1fr auto 1fr; gap: 20px; align-items: center; margin: 20px 0; }
+        @media (max-width: 600px) { .converter { grid-template-columns: 1fr; } .converter-arrow { transform: rotate(90deg); } }
+        .converter-input { background: var(--bg-input); border: 1px solid var(--border); border-radius: 8px; padding: 15px; }
+        .converter-input label { display: block; color: var(--text-secondary); font-size: 0.85rem; margin-bottom: 8px; }
+        .converter-input input { width: 100%; background: var(--bg-dark); border: 1px solid var(--border); border-radius: 6px; padding: 12px; color: var(--text-primary); font-size: 1.2rem; font-family: monospace; }
+        .converter-input input:focus { outline: none; border-color: var(--accent-orange); }
+        .converter-arrow { font-size: 2rem; color: var(--accent-orange); text-align: center; }
+        .unit-table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+        .unit-table th, .unit-table td { padding: 15px; text-align: left; border-bottom: 1px solid var(--border); }
+        .unit-table th { background: var(--bg-elevated); color: var(--text-primary); }
+        .unit-table td { color: var(--text-secondary); font-family: monospace; }
+        .unit-name { color: var(--accent-orange); font-weight: 600; }
+        .visual-breakdown { display: flex; flex-wrap: wrap; gap: 5px; margin: 20px 0; }
+        .sat-block { width: 8px; height: 8px; background: var(--accent-orange); border-radius: 2px; }
+        .sat-block.empty { background: var(--border); }
+        .big-number { font-size: 2.5rem; font-weight: 700; color: var(--accent-orange); text-align: center; margin: 20px 0; font-family: monospace; }
+        .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px; margin: 20px 0; }
+        .stat { background: var(--bg-input); padding: 15px; border-radius: 8px; text-align: center; }
+        .stat-value { font-size: 1.3rem; font-weight: 700; color: var(--accent-orange); font-family: monospace; }
+        .stat-label { font-size: 0.8rem; color: var(--text-secondary); }
+    </style>
+</head>
+<body>
+    <a href="index.html" class="back-link">← Back to all topics</a>
+    <h1>Satoshis & Divisibility</h1>
+    <p class="subtitle">"Bitcoin is too expensive" — no, you can buy fractions down to 8 decimal places</p>
+
+    <div class="section">
+        <h2>The Misconception</h2>
+        <p>"Bitcoin costs $40,000, I can't afford one."</p>
+        <p>You don't need to buy a whole Bitcoin! Bitcoin is divisible into 100 million units called <strong>satoshis</strong> (or "sats"). You can buy $10 worth, $1 worth, or even less.</p>
+
+        <div class="big-number">1 BTC = 100,000,000 sats</div>
+
+        <div class="info-box">
+            <strong>Named after the creator:</strong> A satoshi is the smallest unit of Bitcoin, named after Satoshi Nakamoto. The symbol <code>sat</code> or <code>sats</code> is commonly used.
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>Unit Converter</h2>
+        <div class="demo-container">
+            <div class="converter">
+                <div class="converter-input">
+                    <label>Bitcoin (BTC)</label>
+                    <input type="number" id="btcInput" value="0.001" step="0.00000001" oninput="convertFromBTC()">
+                </div>
+                <div class="converter-arrow">⇄</div>
+                <div class="converter-input">
+                    <label>Satoshis (sats)</label>
+                    <input type="number" id="satsInput" value="100000" step="1" oninput="convertFromSats()">
+                </div>
+            </div>
+
+            <div class="stats">
+                <div class="stat">
+                    <div class="stat-value" id="usdValue">$40.00</div>
+                    <div class="stat-label">USD Value (@ $40k/BTC)</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value" id="satPerDollar">2,500</div>
+                    <div class="stat-label">Sats per Dollar</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>Units of Bitcoin</h2>
+        <table class="unit-table">
+            <tr>
+                <th>Unit</th>
+                <th>Symbol</th>
+                <th>In BTC</th>
+                <th>In Satoshis</th>
+            </tr>
+            <tr>
+                <td class="unit-name">Bitcoin</td>
+                <td>BTC</td>
+                <td>1</td>
+                <td>100,000,000</td>
+            </tr>
+            <tr>
+                <td class="unit-name">milliBitcoin</td>
+                <td>mBTC</td>
+                <td>0.001</td>
+                <td>100,000</td>
+            </tr>
+            <tr>
+                <td class="unit-name">microBitcoin (bit)</td>
+                <td>μBTC</td>
+                <td>0.000001</td>
+                <td>100</td>
+            </tr>
+            <tr>
+                <td class="unit-name">Satoshi</td>
+                <td>sat</td>
+                <td>0.00000001</td>
+                <td>1</td>
+            </tr>
+        </table>
+    </div>
+
+    <div class="section">
+        <h2>Thinking in Sats</h2>
+        <p>Many Bitcoiners prefer to think in satoshis rather than BTC. It's psychologically easier to say "I have 500,000 sats" than "I have 0.005 BTC".</p>
+
+        <h3>Everyday Examples (at ~$40,000/BTC)</h3>
+        <table class="unit-table">
+            <tr>
+                <th>Item</th>
+                <th>USD Price</th>
+                <th>In Satoshis</th>
+            </tr>
+            <tr>
+                <td>Coffee</td>
+                <td>$5</td>
+                <td>~12,500 sats</td>
+            </tr>
+            <tr>
+                <td>Lunch</td>
+                <td>$15</td>
+                <td>~37,500 sats</td>
+            </tr>
+            <tr>
+                <td>Monthly subscription</td>
+                <td>$10</td>
+                <td>~25,000 sats</td>
+            </tr>
+            <tr>
+                <td>Used phone</td>
+                <td>$200</td>
+                <td>~500,000 sats</td>
+            </tr>
+        </table>
+
+        <div class="success-box">
+            <strong>"Stacking sats"</strong> is a popular phrase meaning to accumulate small amounts of Bitcoin over time. You don't need to buy a whole coin — every satoshi counts!
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>Why 8 Decimal Places?</h2>
+        <p>Satoshi chose 8 decimal places, giving 100 million satoshis per Bitcoin. This allows for:</p>
+        <ul>
+            <li><strong>Microtransactions:</strong> Pay fractions of a cent (on Lightning Network)</li>
+            <li><strong>Future-proofing:</strong> Even if 1 BTC = $1 million, 1 sat = $0.01 (still usable)</li>
+            <li><strong>Accessibility:</strong> Anyone can afford some satoshis</li>
+        </ul>
+
+        <div class="info-box">
+            <strong>Could we add more decimals?</strong> If needed, a future soft fork could add more decimal places. But with 2.1 quadrillion total satoshis (21M × 100M), we're unlikely to need it anytime soon.
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>Total Supply in Satoshis</h2>
+        <div class="big-number">2,100,000,000,000,000 sats</div>
+        <p style="text-align: center;">That's 2.1 quadrillion satoshis — plenty for everyone on Earth.</p>
+
+        <div class="stats">
+            <div class="stat">
+                <div class="stat-value">~262,500</div>
+                <div class="stat-label">Sats per person (8B people)</div>
+            </div>
+            <div class="stat">
+                <div class="stat-value">~2.1M</div>
+                <div class="stat-label">Sats per person (1B adopters)</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const btcPrice = 40000;
+
+        function convertFromBTC() {
+            const btc = parseFloat(document.getElementById('btcInput').value) || 0;
+            const sats = Math.round(btc * 100000000);
+            document.getElementById('satsInput').value = sats;
+            updateStats(btc);
+        }
+
+        function convertFromSats() {
+            const sats = parseInt(document.getElementById('satsInput').value) || 0;
+            const btc = sats / 100000000;
+            document.getElementById('btcInput').value = btc.toFixed(8);
+            updateStats(btc);
+        }
+
+        function updateStats(btc) {
+            const usd = btc * btcPrice;
+            document.getElementById('usdValue').textContent = '$' + usd.toFixed(2);
+            document.getElementById('satPerDollar').textContent = Math.round(100000000 / btcPrice).toLocaleString();
+        }
+
+        convertFromBTC();
+    </script>
+</body>
+</html>

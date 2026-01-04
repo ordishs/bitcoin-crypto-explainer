@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nodes vs Miners - Bitcoin Explained</title>
+    <style>
+        :root { --bg-dark: #0a0a0f; --bg-card: #12121a; --bg-elevated: #1a1a24; --bg-input: #0d0d14; --text-primary: #f0f0f5; --text-secondary: #8888a0; --accent-orange: #f7931a; --accent-green: #10b981; --accent-red: #ef4444; --accent-blue: #3b82f6; --accent-purple: #8b5cf6; --border: #2a2a3a; }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: var(--bg-dark); color: var(--text-primary); line-height: 1.7; padding: 20px; max-width: 900px; margin: 0 auto; }
+        .back-link { color: var(--accent-orange); text-decoration: none; margin-bottom: 20px; display: inline-block; }
+        h1 { font-size: 2.5rem; margin-bottom: 10px; background: linear-gradient(135deg, var(--accent-green), var(--accent-blue)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .subtitle { color: var(--text-secondary); font-size: 1.2rem; margin-bottom: 30px; }
+        .section { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 30px; margin-bottom: 25px; }
+        h2 { color: var(--accent-orange); margin-bottom: 15px; }
+        h3 { color: var(--accent-blue); margin: 20px 0 10px; }
+        p { color: var(--text-secondary); margin-bottom: 15px; }
+        .analogy { background: var(--bg-elevated); border-left: 4px solid var(--accent-purple); padding: 20px; border-radius: 0 10px 10px 0; margin: 20px 0; }
+        .analogy-title { color: var(--text-primary); font-weight: 600; margin-bottom: 10px; }
+        .info-box { background: rgba(59, 130, 246, 0.1); border: 1px solid rgba(59, 130, 246, 0.3); border-radius: 8px; padding: 15px; margin: 15px 0; }
+        .success-box { background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.3); border-radius: 8px; padding: 15px; margin: 15px 0; }
+        ul { margin: 15px 0 15px 20px; color: var(--text-secondary); }
+        li { margin-bottom: 8px; }
+        .comparison { display: grid; grid-template-columns: 1fr 1fr; gap: 25px; margin: 25px 0; }
+        @media (max-width: 700px) { .comparison { grid-template-columns: 1fr; } }
+        .role-card { background: var(--bg-input); border-radius: 12px; padding: 25px; }
+        .role-card.node { border-top: 4px solid var(--accent-blue); }
+        .role-card.miner { border-top: 4px solid var(--accent-orange); }
+        .role-icon { font-size: 3rem; margin-bottom: 15px; }
+        .role-title { font-size: 1.3rem; font-weight: 700; margin-bottom: 10px; color: var(--text-primary); }
+        .role-list { margin: 15px 0 0 0; padding-left: 20px; }
+        .role-list li { margin-bottom: 8px; color: var(--text-secondary); }
+        .network-visual { display: flex; flex-wrap: wrap; gap: 15px; justify-content: center; padding: 30px; background: var(--bg-elevated); border-radius: 12px; margin: 20px 0; }
+        .network-node { width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; border: 3px solid; }
+        .network-node.full { background: rgba(59, 130, 246, 0.2); border-color: var(--accent-blue); }
+        .network-node.miner { background: rgba(247, 147, 26, 0.2); border-color: var(--accent-orange); }
+        .network-node.light { background: rgba(139, 92, 246, 0.2); border-color: var(--accent-purple); }
+        .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px; margin: 20px 0; }
+        .stat { background: var(--bg-input); padding: 15px; border-radius: 8px; text-align: center; }
+        .stat-value { font-size: 1.5rem; font-weight: 700; color: var(--accent-orange); }
+        .stat-label { font-size: 0.8rem; color: var(--text-secondary); }
+        table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid var(--border); }
+        th { background: var(--bg-elevated); color: var(--text-primary); }
+        td { color: var(--text-secondary); }
+        .check { color: var(--accent-green); }
+        .cross { color: var(--accent-red); }
+    </style>
+</head>
+<body>
+    <a href="index.html" class="back-link">← Back to all topics</a>
+    <h1>Nodes vs Miners</h1>
+    <p class="subtitle">Two different jobs that are often confused — and why running a node matters</p>
+
+    <div class="section">
+        <h2>The Common Confusion</h2>
+        <p>"Aren't nodes and miners the same thing? Don't you need expensive hardware to participate in Bitcoin?"</p>
+        <p><strong>No!</strong> Nodes and miners serve completely different purposes. Anyone can run a node on a basic computer. Mining requires specialized hardware.</p>
+    </div>
+
+    <div class="section">
+        <h2>The Two Roles</h2>
+        <div class="comparison">
+            <div class="role-card node">
+                <div class="role-icon">🖥️</div>
+                <div class="role-title">Full Node</div>
+                <p style="color: var(--text-secondary);">The rule enforcers and record keepers</p>
+                <ul class="role-list">
+                    <li>Validates every transaction and block</li>
+                    <li>Stores the complete blockchain (~500 GB)</li>
+                    <li>Relays transactions to other nodes</li>
+                    <li>Rejects invalid blocks, even from miners</li>
+                    <li>Provides trustless verification</li>
+                </ul>
+                <p style="margin-top: 15px; color: var(--accent-blue);"><strong>Reward:</strong> Sovereignty and verification</p>
+            </div>
+            <div class="role-card miner">
+                <div class="role-icon">⛏️</div>
+                <div class="role-title">Miner</div>
+                <p style="color: var(--text-secondary);">The lottery players who create new blocks</p>
+                <ul class="role-list">
+                    <li>Competes to find valid block hashes</li>
+                    <li>Bundles transactions into blocks</li>
+                    <li>Secures the network with energy</li>
+                    <li>Earns block rewards + fees</li>
+                    <li>Must follow rules nodes enforce</li>
+                </ul>
+                <p style="margin-top: 15px; color: var(--accent-orange);"><strong>Reward:</strong> BTC (currently 3.125 per block)</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>The Analogy</h2>
+        <div class="analogy">
+            <div class="analogy-title">⚖️ Think: Judges vs Contestants</div>
+            <p style="margin: 0; color: var(--text-secondary);">Imagine a talent competition. <strong>Miners are contestants</strong> — they compete to perform (find blocks) and win prizes (BTC). <strong>Nodes are judges</strong> — they decide if the performance follows the rules. A miner can't win by cheating because the judges (nodes) won't accept an invalid performance.</p>
+        </div>
+
+        <div class="info-box">
+            <strong>Key insight:</strong> Miners produce blocks, but nodes decide which blocks are valid. A miner who creates an invalid block wastes their energy — nodes will simply reject it.
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>Network Composition</h2>
+        <div class="network-visual">
+            <div class="network-node full" title="Full Node">🖥️</div>
+            <div class="network-node full" title="Full Node">🖥️</div>
+            <div class="network-node miner" title="Mining Node">⛏️</div>
+            <div class="network-node full" title="Full Node">🖥️</div>
+            <div class="network-node full" title="Full Node">🖥️</div>
+            <div class="network-node full" title="Full Node">🖥️</div>
+            <div class="network-node miner" title="Mining Node">⛏️</div>
+            <div class="network-node full" title="Full Node">🖥️</div>
+            <div class="network-node light" title="Light Client">📱</div>
+            <div class="network-node full" title="Full Node">🖥️</div>
+            <div class="network-node full" title="Full Node">🖥️</div>
+            <div class="network-node light" title="Light Client">📱</div>
+        </div>
+        <div style="text-align: center; color: var(--text-secondary); font-size: 0.85rem;">
+            🖥️ Full Nodes (~50,000+) &nbsp;|&nbsp; ⛏️ Mining Nodes (~20 pools) &nbsp;|&nbsp; 📱 Light Clients (millions)
+        </div>
+
+        <div class="stats">
+            <div class="stat">
+                <div class="stat-value">~50,000</div>
+                <div class="stat-label">Reachable Full Nodes</div>
+            </div>
+            <div class="stat">
+                <div class="stat-value">~20</div>
+                <div class="stat-label">Major Mining Pools</div>
+            </div>
+            <div class="stat">
+                <div class="stat-value">500+ GB</div>
+                <div class="stat-label">Blockchain Size</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>Comparison Table</h2>
+        <table>
+            <tr>
+                <th>Aspect</th>
+                <th>Full Node</th>
+                <th>Miner</th>
+            </tr>
+            <tr>
+                <td>Hardware needed</td>
+                <td>Basic computer, ~500GB storage</td>
+                <td>ASICs worth $1,000s-$10,000s</td>
+            </tr>
+            <tr>
+                <td>Electricity cost</td>
+                <td>Minimal (~$5/month)</td>
+                <td>Significant ($100s-$1000s/month)</td>
+            </tr>
+            <tr>
+                <td>Earns BTC?</td>
+                <td class="cross">No direct reward</td>
+                <td class="check">Yes (block rewards + fees)</td>
+            </tr>
+            <tr>
+                <td>Validates transactions?</td>
+                <td class="check">Yes, all of them</td>
+                <td class="check">Only the ones they include</td>
+            </tr>
+            <tr>
+                <td>Can reject invalid blocks?</td>
+                <td class="check">Yes</td>
+                <td>N/A (produces blocks)</td>
+            </tr>
+            <tr>
+                <td>Required for the network?</td>
+                <td class="check">Yes (enforces rules)</td>
+                <td class="check">Yes (creates blocks)</td>
+            </tr>
+        </table>
+    </div>
+
+    <div class="section">
+        <h2>Why Run Your Own Node?</h2>
+
+        <h3>1. Verify, Don't Trust</h3>
+        <p>When you run a node, you independently verify every transaction. You don't need to trust anyone — your node tells you the truth about the blockchain.</p>
+
+        <h3>2. Privacy</h3>
+        <p>Without your own node, your wallet queries someone else's server, revealing which addresses you're interested in. Your node keeps your queries private.</p>
+
+        <h3>3. Support the Network</h3>
+        <p>More nodes = more decentralization = harder to attack. Your node helps new nodes sync and relays transactions.</p>
+
+        <h3>4. Be the Resistance</h3>
+        <p>If miners ever tried to change the rules (e.g., increase supply), nodes would reject their blocks. Nodes are the ultimate check on miner power.</p>
+
+        <div class="success-box">
+            <strong>"Not your node, not your rules."</strong> If you're not running a node, you're trusting someone else to tell you what the rules are and whether transactions are valid.
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>Getting Started with a Node</h2>
+        <ul>
+            <li><strong>Bitcoin Core:</strong> The reference implementation — free, runs on any computer</li>
+            <li><strong>Umbrel/RaspiBlitz:</strong> Pre-built node software for Raspberry Pi</li>
+            <li><strong>Start9:</strong> Plug-and-play node hardware</li>
+            <li><strong>Requirements:</strong> ~500GB storage, decent internet, runs 24/7 ideally</li>
+        </ul>
+    </div>
+</body>
+</html>

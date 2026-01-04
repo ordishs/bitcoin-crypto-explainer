@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Seed Phrases - Bitcoin Explained</title>
+    <style>
+        :root { --bg-dark: #0a0a0f; --bg-card: #12121a; --bg-elevated: #1a1a24; --bg-input: #0d0d14; --text-primary: #f0f0f5; --text-secondary: #8888a0; --accent-orange: #f7931a; --accent-green: #10b981; --accent-red: #ef4444; --accent-blue: #3b82f6; --accent-purple: #8b5cf6; --border: #2a2a3a; }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: var(--bg-dark); color: var(--text-primary); line-height: 1.7; padding: 20px; max-width: 900px; margin: 0 auto; }
+        .back-link { color: var(--accent-orange); text-decoration: none; margin-bottom: 20px; display: inline-block; }
+        h1 { font-size: 2.5rem; margin-bottom: 10px; background: linear-gradient(135deg, var(--accent-purple), var(--accent-blue)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .subtitle { color: var(--text-secondary); font-size: 1.2rem; margin-bottom: 30px; }
+        .section { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 30px; margin-bottom: 25px; }
+        h2 { color: var(--accent-orange); margin-bottom: 15px; }
+        h3 { color: var(--accent-blue); margin: 20px 0 10px; }
+        p { color: var(--text-secondary); margin-bottom: 15px; }
+        .analogy { background: var(--bg-elevated); border-left: 4px solid var(--accent-purple); padding: 20px; border-radius: 0 10px 10px 0; margin: 20px 0; }
+        .analogy-title { color: var(--text-primary); font-weight: 600; margin-bottom: 10px; }
+        .info-box { background: rgba(59, 130, 246, 0.1); border: 1px solid rgba(59, 130, 246, 0.3); border-radius: 8px; padding: 15px; margin: 15px 0; }
+        .success-box { background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.3); border-radius: 8px; padding: 15px; margin: 15px 0; }
+        .warning-box { background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.3); border-radius: 8px; padding: 15px; margin: 15px 0; }
+        .danger-box { background: rgba(239, 68, 68, 0.2); border: 2px solid var(--accent-red); border-radius: 8px; padding: 20px; margin: 20px 0; }
+        ul { margin: 15px 0 15px 20px; color: var(--text-secondary); }
+        li { margin-bottom: 8px; }
+        code { background: var(--bg-elevated); padding: 2px 6px; border-radius: 4px; font-family: monospace; color: var(--accent-orange); }
+        .seed-display { background: var(--bg-input); border-radius: 12px; padding: 25px; margin: 20px 0; }
+        .seed-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 20px 0; }
+        @media (max-width: 600px) { .seed-grid { grid-template-columns: repeat(3, 1fr); } }
+        .seed-word { background: var(--bg-dark); border: 1px solid var(--border); border-radius: 8px; padding: 10px; text-align: center; }
+        .seed-word-num { font-size: 0.7rem; color: var(--text-secondary); }
+        .seed-word-text { font-family: monospace; color: var(--accent-orange); font-weight: 600; }
+        .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 15px; margin: 20px 0; }
+        .stat { background: var(--bg-input); padding: 20px; border-radius: 8px; text-align: center; }
+        .stat-value { font-size: 1.3rem; font-weight: 700; color: var(--accent-orange); font-family: monospace; }
+        .stat-label { font-size: 0.85rem; color: var(--text-secondary); margin-top: 5px; }
+        .storage-option { background: var(--bg-input); border-radius: 12px; padding: 20px; margin: 15px 0; display: flex; gap: 20px; align-items: flex-start; }
+        .storage-icon { font-size: 2.5rem; }
+        .storage-content { flex: 1; }
+        .storage-title { font-weight: 700; color: var(--text-primary); margin-bottom: 5px; }
+        .storage-rating { display: flex; gap: 5px; margin: 10px 0; }
+        .rating-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--border); }
+        .rating-dot.filled { background: var(--accent-green); }
+        .rating-dot.warn { background: var(--accent-red); }
+        .scam-alert { background: linear-gradient(135deg, rgba(239, 68, 68, 0.2), rgba(239, 68, 68, 0.1)); border: 2px solid var(--accent-red); border-radius: 12px; padding: 25px; margin: 20px 0; }
+        .scam-title { font-size: 1.3rem; font-weight: 700; color: var(--accent-red); margin-bottom: 15px; display: flex; align-items: center; gap: 10px; }
+        table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid var(--border); }
+        th { background: var(--bg-elevated); color: var(--text-primary); }
+        td { color: var(--text-secondary); }
+        .check { color: var(--accent-green); }
+        .cross { color: var(--accent-red); }
+    </style>
+</head>
+<body>
+    <a href="index.html" class="back-link">← Back to all topics</a>
+    <h1>Seed Phrases</h1>
+    <p class="subtitle">12 or 24 words that ARE your Bitcoin — understand them completely</p>
+
+    <div class="section">
+        <h2>What Is a Seed Phrase?</h2>
+        <p>A seed phrase (also called recovery phrase or mnemonic) is a list of 12 or 24 words that represents your Bitcoin wallet. From these words, your wallet derives all your private keys, public keys, and addresses.</p>
+
+        <div class="seed-display">
+            <p style="text-align: center; margin-bottom: 15px; color: var(--text-secondary);">Example 12-word seed phrase (DO NOT USE):</p>
+            <div class="seed-grid">
+                <div class="seed-word"><div class="seed-word-num">1</div><div class="seed-word-text">abandon</div></div>
+                <div class="seed-word"><div class="seed-word-num">2</div><div class="seed-word-text">ability</div></div>
+                <div class="seed-word"><div class="seed-word-num">3</div><div class="seed-word-text">able</div></div>
+                <div class="seed-word"><div class="seed-word-num">4</div><div class="seed-word-text">about</div></div>
+                <div class="seed-word"><div class="seed-word-num">5</div><div class="seed-word-text">above</div></div>
+                <div class="seed-word"><div class="seed-word-num">6</div><div class="seed-word-text">absent</div></div>
+                <div class="seed-word"><div class="seed-word-num">7</div><div class="seed-word-text">absorb</div></div>
+                <div class="seed-word"><div class="seed-word-num">8</div><div class="seed-word-text">abstract</div></div>
+                <div class="seed-word"><div class="seed-word-num">9</div><div class="seed-word-text">absurd</div></div>
+                <div class="seed-word"><div class="seed-word-num">10</div><div class="seed-word-text">abuse</div></div>
+                <div class="seed-word"><div class="seed-word-num">11</div><div class="seed-word-text">access</div></div>
+                <div class="seed-word"><div class="seed-word-num">12</div><div class="seed-word-text">accident</div></div>
+            </div>
+            <p style="text-align: center; font-size: 0.85rem; color: var(--accent-red);">This is a well-known test seed. Never use example phrases for real funds!</p>
+        </div>
+
+        <div class="analogy">
+            <div class="analogy-title">🔑 Think: A Master Key</div>
+            <p style="margin: 0; color: var(--text-secondary);">Your seed phrase is like a master key that can open every lock in a building. From this one key, you can create unlimited copies of every specific room key (addresses). Anyone with the master key controls everything.</p>
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>How Secure Is 12/24 Words?</h2>
+        <p>The words come from a standardized list of 2,048 words (BIP-39). The security is astronomical:</p>
+
+        <div class="stats">
+            <div class="stat">
+                <div class="stat-value">2048¹²</div>
+                <div class="stat-label">12-word combinations</div>
+            </div>
+            <div class="stat">
+                <div class="stat-value">~2¹²⁸</div>
+                <div class="stat-label">Bits of entropy</div>
+            </div>
+            <div class="stat">
+                <div class="stat-value">10³⁹</div>
+                <div class="stat-label">Possible phrases</div>
+            </div>
+        </div>
+
+        <div class="info-box">
+            <strong>To put this in perspective:</strong> If you could check 1 trillion seed phrases per second, it would take longer than the age of the universe to try them all. The sun would burn out first. Multiple times.
+        </div>
+
+        <h3>12 vs 24 Words</h3>
+        <table>
+            <tr>
+                <th>Aspect</th>
+                <th>12 Words</th>
+                <th>24 Words</th>
+            </tr>
+            <tr>
+                <td>Entropy</td>
+                <td>128 bits</td>
+                <td>256 bits</td>
+            </tr>
+            <tr>
+                <td>Security</td>
+                <td class="check">More than enough</td>
+                <td class="check">Overkill (quantum-resistant)</td>
+            </tr>
+            <tr>
+                <td>Ease of backup</td>
+                <td class="check">Easier to write/store</td>
+                <td>More words to protect</td>
+            </tr>
+            <tr>
+                <td>Common use</td>
+                <td>Most mobile wallets</td>
+                <td>Hardware wallets</td>
+            </tr>
+        </table>
+
+        <div class="success-box">
+            <strong>Both are secure.</strong> 12 words provides 128 bits of entropy — already beyond brute-force capability. 24 words adds margin for future quantum computers.
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>Storing Your Seed Phrase</h2>
+
+        <div class="storage-option">
+            <div class="storage-icon">📝</div>
+            <div class="storage-content">
+                <div class="storage-title">Paper (Basic)</div>
+                <p style="font-size: 0.9rem; color: var(--text-secondary);">Write on paper, store in safe location. Simple but vulnerable to fire, water, fading.</p>
+                <div class="storage-rating">
+                    <div class="rating-dot filled"></div>
+                    <div class="rating-dot filled"></div>
+                    <div class="rating-dot filled"></div>
+                    <div class="rating-dot"></div>
+                    <div class="rating-dot"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="storage-option">
+            <div class="storage-icon">🔩</div>
+            <div class="storage-content">
+                <div class="storage-title">Steel/Metal Backup</div>
+                <p style="font-size: 0.9rem; color: var(--text-secondary);">Stamp or engrave on steel plate. Fire-proof, water-proof, nearly indestructible.</p>
+                <div class="storage-rating">
+                    <div class="rating-dot filled"></div>
+                    <div class="rating-dot filled"></div>
+                    <div class="rating-dot filled"></div>
+                    <div class="rating-dot filled"></div>
+                    <div class="rating-dot filled"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="storage-option">
+            <div class="storage-icon">🏦</div>
+            <div class="storage-content">
+                <div class="storage-title">Bank Safety Deposit Box</div>
+                <p style="font-size: 0.9rem; color: var(--text-secondary);">Secure location, but bank has access. Consider with passphrase for extra protection.</p>
+                <div class="storage-rating">
+                    <div class="rating-dot filled"></div>
+                    <div class="rating-dot filled"></div>
+                    <div class="rating-dot filled"></div>
+                    <div class="rating-dot filled"></div>
+                    <div class="rating-dot"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="storage-option" style="border-left: 3px solid var(--accent-red);">
+            <div class="storage-icon">☁️</div>
+            <div class="storage-content">
+                <div class="storage-title">Cloud Storage / Photos / Notes App</div>
+                <p style="font-size: 0.9rem; color: var(--accent-red);">NEVER. If your account is hacked, your Bitcoin is gone. No exceptions.</p>
+                <div class="storage-rating">
+                    <div class="rating-dot warn"></div>
+                    <div class="rating-dot"></div>
+                    <div class="rating-dot"></div>
+                    <div class="rating-dot"></div>
+                    <div class="rating-dot"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="warning-box">
+            <strong>The #1 rule:</strong> Your seed phrase should never exist in digital form. No photos, no cloud backup, no password manager, no email to yourself. Digital = hackable.
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>Advanced: Passphrases (25th Word)</h2>
+        <p>A passphrase (sometimes called "25th word") adds extra protection. Your 12/24 words + passphrase creates a completely different wallet.</p>
+
+        <h3>How It Works:</h3>
+        <ul>
+            <li>Same seed phrase + different passphrase = completely different wallet</li>
+            <li>If someone finds your seed, they can't access funds without the passphrase</li>
+            <li>You can create "decoy" wallets with small amounts using different passphrases</li>
+        </ul>
+
+        <div class="info-box">
+            <strong>Warning:</strong> If you forget your passphrase, your Bitcoin is lost forever. The passphrase is not recoverable. Write it down separately from your seed phrase.
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>Scam Awareness</h2>
+
+        <div class="scam-alert">
+            <div class="scam-title">🚨 NEVER Enter Your Seed Phrase:</div>
+            <ul>
+                <li><strong>On any website</strong> — No legitimate service will ever ask for it</li>
+                <li><strong>In response to "support"</strong> — Real support never needs your seed</li>
+                <li><strong>To "verify" or "validate" your wallet</strong> — This is always a scam</li>
+                <li><strong>To claim an "airdrop" or prize</strong> — Scam</li>
+                <li><strong>To "sync" your wallet</strong> — Scam</li>
+                <li><strong>In any form online whatsoever</strong> — If you're typing it, you're being scammed</li>
+            </ul>
+        </div>
+
+        <h3>Common Scam Patterns:</h3>
+        <table>
+            <tr>
+                <th>Scam Type</th>
+                <th>How It Works</th>
+            </tr>
+            <tr>
+                <td>Fake wallet apps</td>
+                <td>App steals seed when you create/import wallet</td>
+            </tr>
+            <tr>
+                <td>Phishing sites</td>
+                <td>"Verify your wallet" to claim fake rewards</td>
+            </tr>
+            <tr>
+                <td>Fake support</td>
+                <td>Impersonator asks for seed to "help" you</td>
+            </tr>
+            <tr>
+                <td>Pre-loaded hardware wallets</td>
+                <td>Seed is already known by scammer</td>
+            </tr>
+            <tr>
+                <td>Social engineering</td>
+                <td>"I work for Ledger, we need to verify..."</td>
+            </tr>
+        </table>
+
+        <div class="danger-box">
+            <strong style="font-size: 1.2rem; color: var(--accent-red);">The Only Time You Enter Your Seed Phrase:</strong>
+            <p style="color: var(--text-primary); margin: 15px 0 0 0;">When restoring a wallet on a new device or app that YOU initiated. Never in response to any prompt, email, message, or request.</p>
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>What If I Lose My Seed Phrase?</h2>
+
+        <h3>If you still have wallet access:</h3>
+        <ol style="margin: 15px 0 15px 20px; color: var(--text-secondary);">
+            <li>Create a new wallet with a new seed phrase</li>
+            <li>Properly backup the new seed phrase</li>
+            <li>Transfer all funds from old wallet to new wallet</li>
+            <li>The old wallet is now empty and abandoned</li>
+        </ol>
+
+        <h3>If you've lost both seed phrase AND wallet access:</h3>
+        <p>Your Bitcoin is gone forever. There is no recovery. No customer support. No reset password. This is why backup is critical.</p>
+
+        <div class="success-box">
+            <strong>Prevention is everything.</strong> Multiple backups in different secure locations. Test recovery before depositing significant funds. Treat your seed phrase like it's worth whatever amount of Bitcoin you'll ever store.
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>Quick Checklist</h2>
+        <ul>
+            <li class="check">Generated seed phrase offline (on hardware wallet or air-gapped device)</li>
+            <li class="check">Written on paper or stamped in metal — never digital</li>
+            <li class="check">Stored in secure location (fireproof safe, bank box)</li>
+            <li class="check">Backup copy in separate physical location</li>
+            <li class="check">Tested wallet recovery with seed phrase</li>
+            <li class="check">Never shared with anyone</li>
+            <li class="check">Never entered on any website</li>
+            <li class="check">Family members know seed phrase exists and where to find it (inheritance planning)</li>
+        </ul>
+    </div>
+</body>
+</html>

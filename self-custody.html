@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Self-Custody - Bitcoin Explained</title>
+    <style>
+        :root { --bg-dark: #0a0a0f; --bg-card: #12121a; --bg-elevated: #1a1a24; --bg-input: #0d0d14; --text-primary: #f0f0f5; --text-secondary: #8888a0; --accent-orange: #f7931a; --accent-green: #10b981; --accent-red: #ef4444; --accent-blue: #3b82f6; --accent-purple: #8b5cf6; --border: #2a2a3a; }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: var(--bg-dark); color: var(--text-primary); line-height: 1.7; padding: 20px; max-width: 900px; margin: 0 auto; }
+        .back-link { color: var(--accent-orange); text-decoration: none; margin-bottom: 20px; display: inline-block; }
+        h1 { font-size: 2.5rem; margin-bottom: 10px; background: linear-gradient(135deg, var(--accent-orange), var(--accent-red)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .subtitle { color: var(--text-secondary); font-size: 1.2rem; margin-bottom: 30px; }
+        .section { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 30px; margin-bottom: 25px; }
+        h2 { color: var(--accent-orange); margin-bottom: 15px; }
+        h3 { color: var(--accent-blue); margin: 20px 0 10px; }
+        p { color: var(--text-secondary); margin-bottom: 15px; }
+        .analogy { background: var(--bg-elevated); border-left: 4px solid var(--accent-purple); padding: 20px; border-radius: 0 10px 10px 0; margin: 20px 0; }
+        .analogy-title { color: var(--text-primary); font-weight: 600; margin-bottom: 10px; }
+        .info-box { background: rgba(59, 130, 246, 0.1); border: 1px solid rgba(59, 130, 246, 0.3); border-radius: 8px; padding: 15px; margin: 15px 0; }
+        .success-box { background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.3); border-radius: 8px; padding: 15px; margin: 15px 0; }
+        .warning-box { background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.3); border-radius: 8px; padding: 15px; margin: 15px 0; }
+        ul { margin: 15px 0 15px 20px; color: var(--text-secondary); }
+        li { margin-bottom: 8px; }
+        code { background: var(--bg-elevated); padding: 2px 6px; border-radius: 4px; font-family: monospace; color: var(--accent-orange); }
+        .comparison { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin: 20px 0; }
+        @media (max-width: 600px) { .comparison { grid-template-columns: 1fr; } }
+        .compare-card { background: var(--bg-input); border-radius: 12px; padding: 20px; }
+        .compare-card.custodial { border-top: 4px solid var(--accent-red); }
+        .compare-card.self { border-top: 4px solid var(--accent-green); }
+        .compare-title { font-size: 1.2rem; font-weight: 700; margin-bottom: 10px; color: var(--text-primary); }
+        .quote { font-size: 1.8rem; font-weight: 700; color: var(--accent-orange); text-align: center; padding: 30px; font-style: italic; }
+        .wallet-types { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; margin: 20px 0; }
+        .wallet-card { background: var(--bg-input); border-radius: 12px; padding: 20px; border-left: 4px solid var(--accent-blue); }
+        .wallet-icon { font-size: 2rem; margin-bottom: 10px; }
+        .wallet-name { font-size: 1.1rem; font-weight: 700; color: var(--text-primary); margin-bottom: 5px; }
+        .wallet-type { font-size: 0.85rem; color: var(--accent-blue); margin-bottom: 10px; }
+        .security-meter { height: 8px; background: var(--bg-dark); border-radius: 4px; margin: 10px 0; overflow: hidden; }
+        .security-fill { height: 100%; border-radius: 4px; }
+        .security-fill.high { background: var(--accent-green); }
+        .security-fill.medium { background: var(--accent-blue); }
+        .security-fill.low { background: var(--accent-red); }
+        table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid var(--border); }
+        th { background: var(--bg-elevated); color: var(--text-primary); }
+        td { color: var(--text-secondary); }
+        .check { color: var(--accent-green); }
+        .cross { color: var(--accent-red); }
+        .timeline { position: relative; padding-left: 30px; margin: 20px 0; }
+        .timeline::before { content: ''; position: absolute; left: 10px; top: 0; bottom: 0; width: 2px; background: var(--border); }
+        .timeline-item { position: relative; margin-bottom: 25px; }
+        .timeline-item::before { content: ''; position: absolute; left: -24px; top: 5px; width: 12px; height: 12px; border-radius: 50%; background: var(--accent-orange); }
+        .timeline-title { font-weight: 700; color: var(--text-primary); margin-bottom: 5px; }
+    </style>
+</head>
+<body>
+    <a href="index.html" class="back-link">← Back to all topics</a>
+    <h1>Self-Custody</h1>
+    <p class="subtitle">"Not your keys, not your coins" — why holding your own Bitcoin matters</p>
+
+    <div class="section">
+        <div class="quote">"Not your keys, not your coins."</div>
+        <p style="text-align: center;">This phrase captures Bitcoin's most important principle: if someone else holds your private keys, they control your Bitcoin — not you.</p>
+    </div>
+
+    <div class="section">
+        <h2>Custodial vs Self-Custody</h2>
+        <div class="comparison">
+            <div class="compare-card custodial">
+                <div class="compare-title">🏦 Custodial (Exchange)</div>
+                <p style="color: var(--text-secondary); font-size: 0.9rem;">The exchange holds your keys. You have an IOU.</p>
+                <ul style="margin: 10px 0 0 15px; font-size: 0.9rem;">
+                    <li>Easy to use</li>
+                    <li>Can trade quickly</li>
+                    <li class="cross">They can freeze your account</li>
+                    <li class="cross">They can get hacked</li>
+                    <li class="cross">They can go bankrupt (FTX, Mt. Gox)</li>
+                    <li class="cross">You need their permission to withdraw</li>
+                </ul>
+            </div>
+            <div class="compare-card self">
+                <div class="compare-title">🔐 Self-Custody</div>
+                <p style="color: var(--text-secondary); font-size: 0.9rem;">You hold your keys. You own your Bitcoin.</p>
+                <ul style="margin: 10px 0 0 15px; font-size: 0.9rem;">
+                    <li class="check">Nobody can freeze your funds</li>
+                    <li class="check">Nobody can deny you access</li>
+                    <li class="check">Exchange hacks don't affect you</li>
+                    <li class="check">True ownership</li>
+                    <li>You're responsible for security</li>
+                    <li>Lose your keys = lose your Bitcoin</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="analogy">
+            <div class="analogy-title">💰 Think: Cash vs Bank Account</div>
+            <p style="margin: 0; color: var(--text-secondary);">Custodial is like keeping money in a bank — convenient, but the bank controls access. Self-custody is like cash in your safe — you're in full control, but you're responsible for not losing it.</p>
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>Why Self-Custody Matters</h2>
+
+        <h3>Historical Failures</h3>
+        <table>
+            <tr>
+                <th>Event</th>
+                <th>Year</th>
+                <th>Lost</th>
+            </tr>
+            <tr>
+                <td>Mt. Gox (hack + mismanagement)</td>
+                <td>2014</td>
+                <td>850,000 BTC</td>
+            </tr>
+            <tr>
+                <td>QuadrigaCX (CEO died with keys)</td>
+                <td>2019</td>
+                <td>~190M USD</td>
+            </tr>
+            <tr>
+                <td>FTX (fraud + bankruptcy)</td>
+                <td>2022</td>
+                <td>~8B USD</td>
+            </tr>
+            <tr>
+                <td>Celsius (bankruptcy)</td>
+                <td>2022</td>
+                <td>~4.7B USD</td>
+            </tr>
+        </table>
+
+        <div class="warning-box">
+            <strong>All these users thought their funds were safe.</strong> They weren't in self-custody, so when the custodians failed, so did their access to "their" Bitcoin.
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>Types of Self-Custody Wallets</h2>
+
+        <div class="wallet-types">
+            <div class="wallet-card">
+                <div class="wallet-icon">💻</div>
+                <div class="wallet-name">Software Wallet</div>
+                <div class="wallet-type">Hot Wallet (Connected)</div>
+                <p style="font-size: 0.85rem; color: var(--text-secondary);">App on phone/computer. Convenient for spending.</p>
+                <div style="font-size: 0.8rem; color: var(--text-secondary);">Security:</div>
+                <div class="security-meter"><div class="security-fill medium" style="width: 50%;"></div></div>
+                <p style="font-size: 0.8rem; color: var(--text-secondary);">Examples: Sparrow, BlueWallet, Electrum</p>
+            </div>
+
+            <div class="wallet-card">
+                <div class="wallet-icon">🔒</div>
+                <div class="wallet-name">Hardware Wallet</div>
+                <div class="wallet-type">Cold Wallet (Air-gapped)</div>
+                <p style="font-size: 0.85rem; color: var(--text-secondary);">Dedicated device. Keys never touch the internet.</p>
+                <div style="font-size: 0.8rem; color: var(--text-secondary);">Security:</div>
+                <div class="security-meter"><div class="security-fill high" style="width: 85%;"></div></div>
+                <p style="font-size: 0.8rem; color: var(--text-secondary);">Examples: Coldcard, Trezor, Ledger, BitBox</p>
+            </div>
+
+            <div class="wallet-card">
+                <div class="wallet-icon">📄</div>
+                <div class="wallet-name">Paper/Steel Wallet</div>
+                <div class="wallet-type">Cold Storage (Offline)</div>
+                <p style="font-size: 0.85rem; color: var(--text-secondary);">Seed phrase on paper or stamped in metal.</p>
+                <div style="font-size: 0.8rem; color: var(--text-secondary);">Security:</div>
+                <div class="security-meter"><div class="security-fill high" style="width: 75%;"></div></div>
+                <p style="font-size: 0.8rem; color: var(--text-secondary);">Examples: Seedplate, Cryptosteel, hand-written</p>
+            </div>
+
+            <div class="wallet-card">
+                <div class="wallet-icon">🔐</div>
+                <div class="wallet-name">Multisig Wallet</div>
+                <div class="wallet-type">Multi-Key Setup</div>
+                <p style="font-size: 0.85rem; color: var(--text-secondary);">Requires multiple keys to spend (e.g., 2-of-3).</p>
+                <div style="font-size: 0.8rem; color: var(--text-secondary);">Security:</div>
+                <div class="security-meter"><div class="security-fill high" style="width: 95%;"></div></div>
+                <p style="font-size: 0.8rem; color: var(--text-secondary);">Examples: Sparrow, Unchained, Casa</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>Getting Started</h2>
+        <div class="timeline">
+            <div class="timeline-item">
+                <div class="timeline-title">1. Choose a Wallet</div>
+                <p style="color: var(--text-secondary); font-size: 0.9rem;">For beginners: BlueWallet (mobile) or Sparrow (desktop). For larger amounts: hardware wallet like Coldcard or Trezor.</p>
+            </div>
+            <div class="timeline-item">
+                <div class="timeline-title">2. Generate Your Seed Phrase</div>
+                <p style="color: var(--text-secondary); font-size: 0.9rem;">The wallet creates 12 or 24 words. This IS your Bitcoin. Write it down on paper — never digitally.</p>
+            </div>
+            <div class="timeline-item">
+                <div class="timeline-title">3. Secure Your Backup</div>
+                <p style="color: var(--text-secondary); font-size: 0.9rem;">Store seed phrase in a safe location (fireproof safe, bank deposit box). Consider steel backup for fire/flood protection.</p>
+            </div>
+            <div class="timeline-item">
+                <div class="timeline-title">4. Test Recovery</div>
+                <p style="color: var(--text-secondary); font-size: 0.9rem;">Before depositing significant funds, practice restoring your wallet from the seed phrase.</p>
+            </div>
+            <div class="timeline-item">
+                <div class="timeline-title">5. Withdraw from Exchange</div>
+                <p style="color: var(--text-secondary); font-size: 0.9rem;">Send a small test amount first. Once confirmed, send the rest to your self-custody wallet.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>Security Recommendations</h2>
+
+        <h3>Do:</h3>
+        <ul>
+            <li class="check">Write seed phrase on paper, store securely offline</li>
+            <li class="check">Test wallet recovery before depositing large amounts</li>
+            <li class="check">Use a hardware wallet for significant holdings</li>
+            <li class="check">Consider multisig for large amounts</li>
+            <li class="check">Keep backup in separate physical location</li>
+        </ul>
+
+        <h3>Don't:</h3>
+        <ul>
+            <li class="cross">Never store seed phrase digitally (no photos, no cloud, no notes app)</li>
+            <li class="cross">Never enter seed phrase on a website</li>
+            <li class="cross">Never share your seed phrase with anyone</li>
+            <li class="cross">Never buy a pre-initialized hardware wallet</li>
+            <li class="cross">Never use a seed phrase someone gave you</li>
+        </ul>
+
+        <div class="success-box">
+            <strong>The golden rule:</strong> Anyone with your seed phrase can take your Bitcoin. Treat it like a password to your life savings — because it is.
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>Common Concerns</h2>
+
+        <h3>"What if I lose my seed phrase?"</h3>
+        <p>Then you lose your Bitcoin forever. This is why proper backup is critical. Consider multiple copies in different secure locations.</p>
+
+        <h3>"What if someone finds my seed phrase?"</h3>
+        <p>They can take everything. Consider a passphrase (extra word) for additional security, or multisig where multiple keys are required.</p>
+
+        <h3>"Isn't an exchange safer? They have security teams."</h3>
+        <p>Exchanges are bigger targets. Mt. Gox, FTX, and dozens of others have proven that even large exchanges fail. Your security only needs to protect you — not millions of users.</p>
+
+        <div class="info-box">
+            <strong>Start small.</strong> You don't need to move everything at once. Begin with a small amount, get comfortable with the process, then gradually take custody of more.
+        </div>
+    </div>
+</body>
+</html>

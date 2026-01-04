@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Transaction Fees - Bitcoin Explained</title>
+    <style>
+        :root {
+            --bg-dark: #0a0a0f;
+            --bg-card: #12121a;
+            --bg-elevated: #1a1a24;
+            --bg-input: #0d0d14;
+            --text-primary: #f0f0f5;
+            --text-secondary: #8888a0;
+            --accent-orange: #f7931a;
+            --accent-green: #10b981;
+            --accent-red: #ef4444;
+            --accent-blue: #3b82f6;
+            --accent-purple: #8b5cf6;
+            --border: #2a2a3a;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg-dark);
+            color: var(--text-primary);
+            line-height: 1.7;
+            padding: 20px;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        .back-link { color: var(--accent-orange); text-decoration: none; display: inline-flex; align-items: center; gap: 8px; margin-bottom: 20px; font-size: 0.9rem; }
+        .back-link:hover { text-decoration: underline; }
+        h1 { font-size: 2.5rem; margin-bottom: 10px; background: linear-gradient(135deg, var(--accent-orange), var(--accent-green)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+        .subtitle { color: var(--text-secondary); font-size: 1.2rem; margin-bottom: 30px; }
+        .section { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 30px; margin-bottom: 25px; }
+        h2 { color: var(--accent-orange); margin-bottom: 15px; font-size: 1.4rem; }
+        h3 { color: var(--accent-blue); margin: 20px 0 10px; font-size: 1.1rem; }
+        p { color: var(--text-secondary); margin-bottom: 15px; }
+        .analogy { background: var(--bg-elevated); border-left: 4px solid var(--accent-purple); padding: 20px; border-radius: 0 10px 10px 0; margin: 20px 0; }
+        .analogy-title { color: var(--text-primary); font-weight: 600; margin-bottom: 10px; display: flex; align-items: center; gap: 10px; }
+        .demo-container { background: var(--bg-elevated); border-radius: 10px; padding: 25px; margin: 20px 0; }
+        .info-box { background: rgba(59, 130, 246, 0.1); border: 1px solid rgba(59, 130, 246, 0.3); border-radius: 8px; padding: 15px; margin: 15px 0; }
+        .warning-box { background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.3); border-radius: 8px; padding: 15px; margin: 15px 0; }
+        code { background: var(--bg-elevated); padding: 2px 6px; border-radius: 4px; font-family: monospace; color: var(--accent-orange); }
+        ul { margin: 15px 0 15px 20px; color: var(--text-secondary); }
+        li { margin-bottom: 8px; }
+        .fee-block { background: var(--bg-input); border-radius: 10px; padding: 20px; margin: 15px 0; }
+        .tx-item { display: flex; justify-content: space-between; align-items: center; padding: 10px; margin: 5px 0; border-radius: 6px; font-size: 0.9rem; }
+        .tx-item.high { background: rgba(16, 185, 129, 0.2); border-left: 3px solid var(--accent-green); }
+        .tx-item.medium { background: rgba(59, 130, 246, 0.2); border-left: 3px solid var(--accent-blue); }
+        .tx-item.low { background: rgba(239, 68, 68, 0.2); border-left: 3px solid var(--accent-red); }
+        .fee-rate { font-weight: 600; color: var(--accent-orange); }
+        .block-visual { display: flex; flex-direction: column; gap: 5px; padding: 15px; background: var(--bg-dark); border-radius: 8px; border: 2px solid var(--accent-orange); margin: 15px 0; }
+        .block-header { display: flex; justify-content: space-between; color: var(--text-secondary); font-size: 0.85rem; padding-bottom: 10px; border-bottom: 1px solid var(--border); margin-bottom: 10px; }
+        .slider-container { margin: 20px 0; }
+        .slider-container input { width: 100%; }
+        .slider-labels { display: flex; justify-content: space-between; color: var(--text-secondary); font-size: 0.8rem; margin-top: 5px; }
+        .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px; margin: 20px 0; }
+        .stat { background: var(--bg-input); padding: 15px; border-radius: 8px; text-align: center; }
+        .stat-value { font-size: 1.5rem; font-weight: 700; color: var(--accent-orange); }
+        .stat-label { font-size: 0.8rem; color: var(--text-secondary); }
+        button { background: linear-gradient(135deg, var(--accent-orange), #ea580c); color: white; border: none; padding: 12px 24px; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer; }
+        button:hover { transform: translateY(-2px); }
+        .mempool-bar { height: 30px; background: var(--bg-input); border-radius: 6px; overflow: hidden; margin: 10px 0; display: flex; }
+        .mempool-segment { height: 100%; display: flex; align-items: center; justify-content: center; font-size: 0.75rem; color: white; font-weight: 600; }
+    </style>
+</head>
+<body>
+    <a href="index.html" class="back-link">← Back to all topics</a>
+    <h1>Transaction Fees</h1>
+    <p class="subtitle">Why fees vary wildly and how to avoid overpaying</p>
+
+    <div class="section">
+        <h2>The Confusion</h2>
+        <p>"Why did my $10 transaction cost $5 in fees, but my friend sent $10,000 for only $2?"</p>
+        <p>Bitcoin fees are based on <strong>data size</strong>, not transaction value. A transaction sending $1 million takes the same space as one sending $1 — so they can have the same fee.</p>
+    </div>
+
+    <div class="section">
+        <h2>Block Space is Limited</h2>
+        <div class="analogy">
+            <div class="analogy-title">🚌 Think: A Bus with Limited Seats</div>
+            <p style="margin: 0; color: var(--text-secondary);">Every ~10 minutes, a bus (block) arrives that can fit ~4,000 passengers (transactions). If 10,000 people want to board, they bid for seats. Those offering the highest tips get on first.</p>
+            <p style="margin: 15px 0 0; color: var(--text-secondary);">Your "size" on the bus isn't how much money you're carrying — it's how much luggage (data) you have. More UTXOs = more luggage = need more space = higher fee.</p>
+        </div>
+
+        <div class="info-box">
+            <strong>Block size limit:</strong> ~4 MB of data every 10 minutes. That's roughly 2,000-4,000 transactions depending on complexity. When demand exceeds this, fees rise.
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>Fee Rate: Satoshis per Virtual Byte</h2>
+        <p>Fees are measured in <code>sat/vB</code> (satoshis per virtual byte). A typical transaction is 140-250 vBytes.</p>
+
+        <div class="stats">
+            <div class="stat">
+                <div class="stat-value">~140</div>
+                <div class="stat-label">Simple TX (vBytes)</div>
+            </div>
+            <div class="stat">
+                <div class="stat-value">~250</div>
+                <div class="stat-label">Complex TX (vBytes)</div>
+            </div>
+            <div class="stat">
+                <div class="stat-value">10-100+</div>
+                <div class="stat-label">Typical sat/vB</div>
+            </div>
+        </div>
+
+        <div class="demo-container">
+            <h3>Fee Calculator</h3>
+            <div class="slider-container">
+                <label style="color: var(--text-secondary);">Fee Rate: <span id="feeRateDisplay">20</span> sat/vB</label>
+                <input type="range" id="feeRate" min="1" max="200" value="20" oninput="calculateFee()">
+                <div class="slider-labels">
+                    <span>Low Priority</span>
+                    <span>High Priority</span>
+                </div>
+            </div>
+            <div class="slider-container">
+                <label style="color: var(--text-secondary);">Transaction Size: <span id="txSizeDisplay">200</span> vBytes</label>
+                <input type="range" id="txSize" min="100" max="500" value="200" oninput="calculateFee()">
+                <div class="slider-labels">
+                    <span>Simple (1 input)</span>
+                    <span>Complex (many inputs)</span>
+                </div>
+            </div>
+            <div class="stats" style="margin-top: 20px;">
+                <div class="stat">
+                    <div class="stat-value" id="feeSats">4,000</div>
+                    <div class="stat-label">Fee (satoshis)</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value" id="feeUSD">$1.60</div>
+                    <div class="stat-label">Fee (USD approx)</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>How Miners Choose Transactions</h2>
+        <p>Miners are profit-maximizing. They sort transactions by fee rate and fill the block from highest to lowest until it's full.</p>
+
+        <div class="block-visual">
+            <div class="block-header">
+                <span>Block #812,345</span>
+                <span>Capacity: ~4 MB</span>
+            </div>
+            <div class="tx-item high">
+                <span>TX: 3a8f... (180 vB)</span>
+                <span class="fee-rate">150 sat/vB ✓</span>
+            </div>
+            <div class="tx-item high">
+                <span>TX: 7c2b... (220 vB)</span>
+                <span class="fee-rate">120 sat/vB ✓</span>
+            </div>
+            <div class="tx-item medium">
+                <span>TX: 9e4d... (195 vB)</span>
+                <span class="fee-rate">50 sat/vB ✓</span>
+            </div>
+            <div class="tx-item medium">
+                <span>TX: 1f8a... (250 vB)</span>
+                <span class="fee-rate">35 sat/vB ✓</span>
+            </div>
+            <div class="tx-item low">
+                <span>TX: 5b3c... (300 vB)</span>
+                <span class="fee-rate">5 sat/vB ⏳ (waiting)</span>
+            </div>
+        </div>
+
+        <div class="info-box">
+            <strong>Key insight:</strong> It doesn't matter if your transaction is moving $1 or $1 billion. What matters is how much you're paying per byte of block space.
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>Why Transaction Size Varies</h2>
+        <h3>What makes a transaction bigger?</h3>
+        <ul>
+            <li><strong>More inputs (UTXOs):</strong> Each UTXO you spend adds ~68 bytes</li>
+            <li><strong>More outputs:</strong> Each recipient adds ~34 bytes</li>
+            <li><strong>Legacy addresses:</strong> Addresses starting with "1" are larger than SegWit (bc1)</li>
+            <li><strong>Multisig:</strong> Multiple signatures = more data</li>
+        </ul>
+
+        <div class="warning-box">
+            <strong>UTXO consolidation tip:</strong> If you have many small UTXOs, consider consolidating them into one when fees are low. Otherwise, spending them later will be expensive.
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>Fee Estimation Strategies</h2>
+
+        <h3>Check the mempool</h3>
+        <p>The mempool is the "waiting room" for transactions. Tools like mempool.space show current fee rates and estimated confirmation times.</p>
+
+        <div class="mempool-bar">
+            <div class="mempool-segment" style="width: 20%; background: var(--accent-green);">100+</div>
+            <div class="mempool-segment" style="width: 25%; background: #22c55e;">50-100</div>
+            <div class="mempool-segment" style="width: 30%; background: var(--accent-blue);">20-50</div>
+            <div class="mempool-segment" style="width: 25%; background: var(--accent-purple);">1-20</div>
+        </div>
+        <p style="text-align: center; font-size: 0.85rem;">Example mempool: fee rates in sat/vB</p>
+
+        <h3>Priority levels</h3>
+        <ul>
+            <li><strong>High priority (next block):</strong> Pay top rate — for urgent transactions</li>
+            <li><strong>Medium priority (1-3 blocks):</strong> Pay moderate rate — usually fine</li>
+            <li><strong>Low priority (economy):</strong> Pay minimum — might wait hours or days</li>
+        </ul>
+
+        <h3>RBF: Replace-By-Fee</h3>
+        <p>If your transaction is stuck, you can "bump" it by broadcasting a new version with a higher fee. The original gets replaced. Most wallets support this.</p>
+    </div>
+
+    <div class="section">
+        <h2>When Fees Spike</h2>
+        <ul>
+            <li><strong>Bull markets:</strong> More people trading = more transactions</li>
+            <li><strong>NFT/inscription crazes:</strong> Ordinals/BRC-20 tokens fill block space</li>
+            <li><strong>Exchange hacks/drama:</strong> Everyone rushes to move coins</li>
+            <li><strong>Weekends:</strong> Often lower fees as business activity drops</li>
+        </ul>
+
+        <div class="info-box">
+            <strong>Pro tip:</strong> If your transaction isn't urgent, wait for fees to drop. Early morning UTC on weekends is often cheapest.
+        </div>
+    </div>
+
+    <script>
+        function calculateFee() {
+            const feeRate = parseInt(document.getElementById('feeRate').value);
+            const txSize = parseInt(document.getElementById('txSize').value);
+            const feeSats = feeRate * txSize;
+            const btcPrice = 40000; // approximate
+            const feeUSD = (feeSats / 100000000) * btcPrice;
+
+            document.getElementById('feeRateDisplay').textContent = feeRate;
+            document.getElementById('txSizeDisplay').textContent = txSize;
+            document.getElementById('feeSats').textContent = feeSats.toLocaleString();
+            document.getElementById('feeUSD').textContent = '$' + feeUSD.toFixed(2);
+        }
+        calculateFee();
+    </script>
+</body>
+</html>

@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Mempool - Bitcoin Explained</title>
+    <style>
+        :root { --bg-dark: #0a0a0f; --bg-card: #12121a; --bg-elevated: #1a1a24; --bg-input: #0d0d14; --text-primary: #f0f0f5; --text-secondary: #8888a0; --accent-orange: #f7931a; --accent-green: #10b981; --accent-red: #ef4444; --accent-blue: #3b82f6; --accent-purple: #8b5cf6; --accent-yellow: #eab308; --border: #2a2a3a; }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: var(--bg-dark); color: var(--text-primary); line-height: 1.7; padding: 20px; max-width: 900px; margin: 0 auto; }
+        .back-link { color: var(--accent-orange); text-decoration: none; margin-bottom: 20px; display: inline-block; }
+        h1 { font-size: 2.5rem; margin-bottom: 10px; background: linear-gradient(135deg, var(--accent-purple), var(--accent-blue)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .subtitle { color: var(--text-secondary); font-size: 1.2rem; margin-bottom: 30px; }
+        .section { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 30px; margin-bottom: 25px; }
+        h2 { color: var(--accent-orange); margin-bottom: 15px; }
+        h3 { color: var(--accent-blue); margin: 20px 0 10px; }
+        p { color: var(--text-secondary); margin-bottom: 15px; }
+        .analogy { background: var(--bg-elevated); border-left: 4px solid var(--accent-purple); padding: 20px; border-radius: 0 10px 10px 0; margin: 20px 0; }
+        .analogy-title { color: var(--text-primary); font-weight: 600; margin-bottom: 10px; }
+        .info-box { background: rgba(59, 130, 246, 0.1); border: 1px solid rgba(59, 130, 246, 0.3); border-radius: 8px; padding: 15px; margin: 15px 0; }
+        .demo-container { background: var(--bg-elevated); border-radius: 10px; padding: 25px; margin: 20px 0; }
+        ul { margin: 15px 0 15px 20px; color: var(--text-secondary); }
+        li { margin-bottom: 8px; }
+        code { background: var(--bg-elevated); padding: 2px 6px; border-radius: 4px; font-family: monospace; color: var(--accent-orange); }
+        .mempool-visual { display: flex; flex-direction: column; gap: 10px; margin: 20px 0; }
+        .fee-band { padding: 15px; border-radius: 8px; display: flex; justify-content: space-between; align-items: center; }
+        .fee-band.high { background: linear-gradient(90deg, rgba(16, 185, 129, 0.3), rgba(16, 185, 129, 0.1)); border-left: 4px solid var(--accent-green); }
+        .fee-band.medium { background: linear-gradient(90deg, rgba(59, 130, 246, 0.3), rgba(59, 130, 246, 0.1)); border-left: 4px solid var(--accent-blue); }
+        .fee-band.low { background: linear-gradient(90deg, rgba(139, 92, 246, 0.3), rgba(139, 92, 246, 0.1)); border-left: 4px solid var(--accent-purple); }
+        .fee-band.dust { background: linear-gradient(90deg, rgba(239, 68, 68, 0.3), rgba(239, 68, 68, 0.1)); border-left: 4px solid var(--accent-red); }
+        .tx-count { font-size: 1.2rem; font-weight: 700; color: var(--text-primary); }
+        .fee-range { color: var(--text-secondary); font-size: 0.9rem; }
+        .wait-time { color: var(--accent-orange); font-size: 0.9rem; }
+        button { background: linear-gradient(135deg, var(--accent-orange), #ea580c); color: white; border: none; padding: 12px 24px; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer; margin: 5px; }
+        button.secondary { background: var(--bg-input); border: 1px solid var(--border); }
+        .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px; margin: 20px 0; }
+        .stat { background: var(--bg-input); padding: 15px; border-radius: 8px; text-align: center; }
+        .stat-value { font-size: 1.5rem; font-weight: 700; color: var(--accent-orange); }
+        .stat-label { font-size: 0.8rem; color: var(--text-secondary); }
+        .tx-list { max-height: 300px; overflow-y: auto; background: var(--bg-input); border-radius: 8px; padding: 10px; }
+        .tx-item { display: flex; justify-content: space-between; padding: 8px 10px; border-radius: 6px; margin: 4px 0; font-size: 0.85rem; }
+        .tx-item.pending { background: rgba(139, 92, 246, 0.2); }
+        .tx-item.confirmed { background: rgba(16, 185, 129, 0.2); }
+    </style>
+</head>
+<body>
+    <a href="index.html" class="back-link">← Back to all topics</a>
+    <h1>The Mempool</h1>
+    <p class="subtitle">Bitcoin's waiting room — where transactions queue before being mined</p>
+
+    <div class="section">
+        <h2>What is the Mempool?</h2>
+        <p>The <strong>mempool</strong> (memory pool) is where unconfirmed transactions wait to be included in a block. Every Bitcoin node maintains its own mempool.</p>
+
+        <div class="analogy">
+            <div class="analogy-title">🚏 Think: A Bus Station</div>
+            <p style="margin: 0; color: var(--text-secondary);">Imagine a bus station where buses (blocks) arrive every 10 minutes. Each bus has limited seats (~4,000 transactions). Passengers (transactions) wait in line, and those who tip the driver the most get priority boarding.</p>
+        </div>
+
+        <div class="info-box">
+            <strong>Key point:</strong> There's no single "the mempool" — each node has its own copy. They're usually similar but can differ slightly based on when transactions were received.
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>Mempool Visualization</h2>
+        <div class="demo-container">
+            <div class="stats">
+                <div class="stat">
+                    <div class="stat-value" id="totalTx">2,847</div>
+                    <div class="stat-label">Pending TXs</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value" id="totalSize">1.2 MB</div>
+                    <div class="stat-label">Mempool Size</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value" id="nextBlockFee">45</div>
+                    <div class="stat-label">Next Block (sat/vB)</div>
+                </div>
+            </div>
+
+            <h3>Transactions by Fee Rate</h3>
+            <div class="mempool-visual">
+                <div class="fee-band high">
+                    <div>
+                        <div class="tx-count">523 TXs</div>
+                        <div class="fee-range">100+ sat/vB</div>
+                    </div>
+                    <div class="wait-time">~Next block</div>
+                </div>
+                <div class="fee-band medium">
+                    <div>
+                        <div class="tx-count">892 TXs</div>
+                        <div class="fee-range">50-100 sat/vB</div>
+                    </div>
+                    <div class="wait-time">~1-2 blocks</div>
+                </div>
+                <div class="fee-band low">
+                    <div>
+                        <div class="tx-count">1,245 TXs</div>
+                        <div class="fee-range">10-50 sat/vB</div>
+                    </div>
+                    <div class="wait-time">~3-6 blocks</div>
+                </div>
+                <div class="fee-band dust">
+                    <div>
+                        <div class="tx-count">187 TXs</div>
+                        <div class="fee-range">1-10 sat/vB</div>
+                    </div>
+                    <div class="wait-time">Hours/Days/Never</div>
+                </div>
+            </div>
+
+            <div style="text-align: center; margin-top: 20px;">
+                <button onclick="simulateBlock()">⛏️ Mine a Block</button>
+                <button onclick="addTransactions()" class="secondary">Add Random TXs</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>Transaction Lifecycle</h2>
+        <ol style="margin: 15px 0 15px 20px; color: var(--text-secondary);">
+            <li><strong>Broadcast:</strong> You sign and broadcast your transaction</li>
+            <li><strong>Propagation:</strong> Nodes relay it across the network</li>
+            <li><strong>Mempool:</strong> Each node adds it to their mempool</li>
+            <li><strong>Selection:</strong> Miners pick high-fee transactions for their block</li>
+            <li><strong>Confirmation:</strong> A miner finds a block containing your TX</li>
+            <li><strong>Removal:</strong> All nodes remove confirmed TXs from their mempools</li>
+        </ol>
+    </div>
+
+    <div class="section">
+        <h2>What Happens When You're Stuck?</h2>
+
+        <h3>RBF: Replace-By-Fee</h3>
+        <p>If your transaction is stuck, you can broadcast a replacement with a higher fee. The original transaction is dropped from mempools. Most wallets support this if you enable RBF when sending.</p>
+
+        <h3>CPFP: Child-Pays-For-Parent</h3>
+        <p>If you're the recipient, you can spend the unconfirmed output with a high fee. Miners are incentivized to confirm both transactions together to collect the child's fee.</p>
+
+        <h3>Waiting it Out</h3>
+        <p>Eventually, mempools clear. Transactions are typically dropped after 2 weeks if not confirmed. The funds return to being spendable as if the transaction never happened.</p>
+    </div>
+
+    <div class="section">
+        <h2>Mempool Monitoring Tools</h2>
+        <ul>
+            <li><strong>mempool.space</strong> — Beautiful visualization of mempool state and fee estimates</li>
+            <li><strong>Blockstream Explorer</strong> — Look up specific transactions</li>
+            <li><strong>Your own node</strong> — Run Bitcoin Core and query <code>getmempoolinfo</code></li>
+        </ul>
+
+        <div class="info-box">
+            <strong>Pro tip:</strong> Check mempool.space before sending a transaction. It shows real-time fee rates and estimated wait times.
+        </div>
+    </div>
+
+    <script>
+        function simulateBlock() {
+            const txCount = document.getElementById('totalTx');
+            const current = parseInt(txCount.textContent.replace(',', ''));
+            const mined = Math.min(current, Math.floor(Math.random() * 1000) + 2000);
+            txCount.textContent = Math.max(0, current - mined).toLocaleString();
+        }
+
+        function addTransactions() {
+            const txCount = document.getElementById('totalTx');
+            const current = parseInt(txCount.textContent.replace(',', ''));
+            const added = Math.floor(Math.random() * 500) + 100;
+            txCount.textContent = (current + added).toLocaleString();
+        }
+    </script>
+</body>
+</html>

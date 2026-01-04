@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lightning Network - Bitcoin Explained</title>
+    <style>
+        :root { --bg-dark: #0a0a0f; --bg-card: #12121a; --bg-elevated: #1a1a24; --bg-input: #0d0d14; --text-primary: #f0f0f5; --text-secondary: #8888a0; --accent-orange: #f7931a; --accent-green: #10b981; --accent-red: #ef4444; --accent-blue: #3b82f6; --accent-purple: #8b5cf6; --accent-yellow: #eab308; --border: #2a2a3a; }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: var(--bg-dark); color: var(--text-primary); line-height: 1.7; padding: 20px; max-width: 900px; margin: 0 auto; }
+        .back-link { color: var(--accent-orange); text-decoration: none; margin-bottom: 20px; display: inline-block; }
+        h1 { font-size: 2.5rem; margin-bottom: 10px; background: linear-gradient(135deg, var(--accent-yellow), var(--accent-purple)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .subtitle { color: var(--text-secondary); font-size: 1.2rem; margin-bottom: 30px; }
+        .section { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 30px; margin-bottom: 25px; }
+        h2 { color: var(--accent-orange); margin-bottom: 15px; }
+        h3 { color: var(--accent-blue); margin: 20px 0 10px; }
+        p { color: var(--text-secondary); margin-bottom: 15px; }
+        .analogy { background: var(--bg-elevated); border-left: 4px solid var(--accent-purple); padding: 20px; border-radius: 0 10px 10px 0; margin: 20px 0; }
+        .analogy-title { color: var(--text-primary); font-weight: 600; margin-bottom: 10px; }
+        .info-box { background: rgba(59, 130, 246, 0.1); border: 1px solid rgba(59, 130, 246, 0.3); border-radius: 8px; padding: 15px; margin: 15px 0; }
+        .success-box { background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.3); border-radius: 8px; padding: 15px; margin: 15px 0; }
+        .warning-box { background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.3); border-radius: 8px; padding: 15px; margin: 15px 0; }
+        ul { margin: 15px 0 15px 20px; color: var(--text-secondary); }
+        li { margin-bottom: 8px; }
+        code { background: var(--bg-elevated); padding: 2px 6px; border-radius: 4px; font-family: monospace; color: var(--accent-orange); }
+        .comparison { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin: 20px 0; }
+        @media (max-width: 600px) { .comparison { grid-template-columns: 1fr; } }
+        .compare-card { background: var(--bg-input); border-radius: 12px; padding: 20px; }
+        .compare-card.onchain { border-top: 4px solid var(--accent-orange); }
+        .compare-card.lightning { border-top: 4px solid var(--accent-yellow); }
+        .compare-title { font-size: 1.2rem; font-weight: 700; margin-bottom: 10px; color: var(--text-primary); }
+        .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px; margin: 20px 0; }
+        .stat { background: var(--bg-input); padding: 15px; border-radius: 8px; text-align: center; }
+        .stat-value { font-size: 1.5rem; font-weight: 700; color: var(--accent-yellow); }
+        .stat-label { font-size: 0.8rem; color: var(--text-secondary); }
+        .channel-visual { background: var(--bg-elevated); border-radius: 12px; padding: 25px; margin: 20px 0; }
+        .channel-bar { height: 40px; background: var(--bg-input); border-radius: 8px; display: flex; overflow: hidden; margin: 15px 0; }
+        .channel-alice { background: var(--accent-blue); transition: width 0.3s; display: flex; align-items: center; justify-content: center; color: white; font-weight: 600; }
+        .channel-bob { background: var(--accent-green); transition: width 0.3s; display: flex; align-items: center; justify-content: center; color: white; font-weight: 600; }
+        .channel-controls { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+        button { background: linear-gradient(135deg, var(--accent-yellow), var(--accent-orange)); color: var(--bg-dark); border: none; padding: 10px 20px; border-radius: 8px; font-weight: 600; cursor: pointer; }
+        button:hover { opacity: 0.9; }
+        button.secondary { background: var(--bg-input); border: 1px solid var(--border); color: var(--text-primary); }
+        .network-path { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 20px 0; flex-wrap: wrap; }
+        .network-node { width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; color: white; }
+        .network-node.alice { background: var(--accent-blue); }
+        .network-node.bob { background: var(--accent-green); }
+        .network-node.hop { background: var(--accent-purple); }
+        .network-arrow { color: var(--accent-yellow); font-size: 1.5rem; }
+        table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid var(--border); }
+        th { background: var(--bg-elevated); color: var(--text-primary); }
+        td { color: var(--text-secondary); }
+        .check { color: var(--accent-green); }
+        .cross { color: var(--accent-red); }
+    </style>
+</head>
+<body>
+    <a href="index.html" class="back-link">← Back to all topics</a>
+    <h1>Lightning Network</h1>
+    <p class="subtitle">Bitcoin's "Layer 2" for instant, cheap payments</p>
+
+    <div class="section">
+        <h2>The Problem Lightning Solves</h2>
+        <p>Bitcoin's base layer (Layer 1) processes ~7 transactions per second globally. That's great for security, but not for buying coffee. Waiting 10+ minutes and paying $1+ in fees doesn't work for small payments.</p>
+
+        <div class="comparison">
+            <div class="compare-card onchain">
+                <div class="compare-title">⛓️ On-Chain (Layer 1)</div>
+                <ul style="margin: 10px 0 0 15px;">
+                    <li>~7 transactions/second globally</li>
+                    <li>10-60 minute confirmation</li>
+                    <li>Fees vary ($0.10 to $50+)</li>
+                    <li>Every TX recorded on blockchain</li>
+                    <li>Best for: large, infrequent payments</li>
+                </ul>
+            </div>
+            <div class="compare-card lightning">
+                <div class="compare-title">⚡ Lightning (Layer 2)</div>
+                <ul style="margin: 10px 0 0 15px;">
+                    <li>Millions of TX/second possible</li>
+                    <li>Instant (milliseconds)</li>
+                    <li>Near-zero fees (~1 sat)</li>
+                    <li>Only opening/closing on-chain</li>
+                    <li>Best for: small, frequent payments</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>How It Works</h2>
+
+        <div class="analogy">
+            <div class="analogy-title">🍺 Think: A Bar Tab</div>
+            <p style="margin: 0; color: var(--text-secondary);">Instead of paying for each drink separately (on-chain transaction), you open a tab. Throughout the night, you and the bartender track what you owe. At the end, you settle the tab with one payment. Lightning channels work the same way — you only touch the blockchain when opening or closing the channel.</p>
+        </div>
+
+        <h3>Payment Channels</h3>
+        <p>A Lightning channel is like a shared account between two parties. Both put Bitcoin in, and they can instantly send it back and forth without touching the blockchain.</p>
+
+        <div class="channel-visual">
+            <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                <span style="color: var(--accent-blue); font-weight: 600;">Alice</span>
+                <span style="color: var(--text-secondary);">Channel Capacity: 1,000,000 sats</span>
+                <span style="color: var(--accent-green); font-weight: 600;">Bob</span>
+            </div>
+            <div class="channel-bar">
+                <div class="channel-alice" id="aliceBalance" style="width: 50%;">500k</div>
+                <div class="channel-bob" id="bobBalance" style="width: 50%;">500k</div>
+            </div>
+            <div class="channel-controls">
+                <button onclick="payBob()">Alice pays Bob 50k →</button>
+                <button onclick="payAlice()">← Bob pays Alice 50k</button>
+                <button onclick="resetChannel()" class="secondary">Reset</button>
+            </div>
+            <p style="text-align: center; margin-top: 15px; font-size: 0.85rem; color: var(--text-secondary);">
+                Each payment is instant and free. Only opening/closing the channel requires an on-chain transaction.
+            </p>
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>Routing: Paying Anyone</h2>
+        <p>You don't need a direct channel with everyone. Lightning finds a path through other people's channels.</p>
+
+        <div class="network-path">
+            <div class="network-node alice">You</div>
+            <div class="network-arrow">→</div>
+            <div class="network-node hop">Node</div>
+            <div class="network-arrow">→</div>
+            <div class="network-node hop">Node</div>
+            <div class="network-arrow">→</div>
+            <div class="network-node bob">Shop</div>
+        </div>
+
+        <div class="info-box">
+            <strong>How routing works:</strong> Your payment "hops" through multiple channels. Each hop takes a tiny fee (often less than 1 satoshi). The payment is trustless — intermediate nodes can't steal your money because of clever cryptography (HTLCs).
+        </div>
+
+        <div class="stats">
+            <div class="stat">
+                <div class="stat-value">~16,000</div>
+                <div class="stat-label">Public Nodes</div>
+            </div>
+            <div class="stat">
+                <div class="stat-value">~75,000</div>
+                <div class="stat-label">Public Channels</div>
+            </div>
+            <div class="stat">
+                <div class="stat-value">~5,000 BTC</div>
+                <div class="stat-label">Network Capacity</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>Lightning vs On-Chain</h2>
+        <table>
+            <tr>
+                <th>Aspect</th>
+                <th>On-Chain</th>
+                <th>Lightning</th>
+            </tr>
+            <tr>
+                <td>Speed</td>
+                <td>10-60 minutes</td>
+                <td class="check">Instant (~1 second)</td>
+            </tr>
+            <tr>
+                <td>Cost</td>
+                <td>$0.10 - $50+</td>
+                <td class="check">< $0.01 typically</td>
+            </tr>
+            <tr>
+                <td>Minimum amount</td>
+                <td>~$0.50 (dust limit + fees)</td>
+                <td class="check">1 satoshi (~$0.0004)</td>
+            </tr>
+            <tr>
+                <td>Privacy</td>
+                <td class="cross">Public forever</td>
+                <td class="check">Only parties involved know</td>
+            </tr>
+            <tr>
+                <td>Requires</td>
+                <td>Just a wallet</td>
+                <td>Channel or custodial wallet</td>
+            </tr>
+            <tr>
+                <td>Best for</td>
+                <td>Large amounts, cold storage</td>
+                <td>Small, frequent payments</td>
+            </tr>
+        </table>
+    </div>
+
+    <div class="section">
+        <h2>Getting Started with Lightning</h2>
+
+        <h3>Custodial Wallets (Easiest)</h3>
+        <p>Someone else manages the channels. Simple but requires trust.</p>
+        <ul>
+            <li><strong>Wallet of Satoshi</strong> — Simplest, great for beginners</li>
+            <li><strong>Strike</strong> — Also handles fiat conversion</li>
+            <li><strong>Alby</strong> — Browser extension for web payments</li>
+        </ul>
+
+        <h3>Non-Custodial Wallets (Sovereign)</h3>
+        <p>You control the keys. More setup, but trustless.</p>
+        <ul>
+            <li><strong>Phoenix</strong> — Manages channels automatically</li>
+            <li><strong>Breez</strong> — Good balance of ease and control</li>
+            <li><strong>Zeus</strong> — Connect to your own node</li>
+        </ul>
+
+        <div class="success-box">
+            <strong>Pro tip:</strong> Start with a custodial wallet to learn, then graduate to non-custodial once you understand how it works.
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>Common Questions</h2>
+
+        <h3>Is Lightning "real" Bitcoin?</h3>
+        <p>Yes. Lightning channels are secured by real Bitcoin locked on-chain. You can always close your channel and get your Bitcoin back on Layer 1.</p>
+
+        <h3>What if the other party goes offline?</h3>
+        <p>You can still close the channel unilaterally after a timelock period. The latest agreed balance is enforced by the blockchain.</p>
+
+        <h3>Can Lightning scale to billions of users?</h3>
+        <p>The technology can handle the transactions, but onboarding billions of users with their own channels requires solutions like channel factories, which are still being developed.</p>
+
+        <div class="warning-box">
+            <strong>Lightning is still evolving.</strong> It works well today for small amounts, but don't put your life savings on Lightning. Use it for spending money, not long-term storage.
+        </div>
+    </div>
+
+    <script>
+        let aliceAmount = 500000;
+        let bobAmount = 500000;
+        const total = 1000000;
+
+        function updateDisplay() {
+            const alicePercent = (aliceAmount / total) * 100;
+            const bobPercent = (bobAmount / total) * 100;
+
+            document.getElementById('aliceBalance').style.width = alicePercent + '%';
+            document.getElementById('aliceBalance').textContent = (aliceAmount / 1000).toFixed(0) + 'k';
+
+            document.getElementById('bobBalance').style.width = bobPercent + '%';
+            document.getElementById('bobBalance').textContent = (bobAmount / 1000).toFixed(0) + 'k';
+        }
+
+        function payBob() {
+            if (aliceAmount >= 50000) {
+                aliceAmount -= 50000;
+                bobAmount += 50000;
+                updateDisplay();
+            }
+        }
+
+        function payAlice() {
+            if (bobAmount >= 50000) {
+                bobAmount -= 50000;
+                aliceAmount += 50000;
+                updateDisplay();
+            }
+        }
+
+        function resetChannel() {
+            aliceAmount = 500000;
+            bobAmount = 500000;
+            updateDisplay();
+        }
+    </script>
+</body>
+</html>

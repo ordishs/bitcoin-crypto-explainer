@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mining: The Lottery - Bitcoin Explained</title>
+    <style>
+        :root {
+            --bg-dark: #0a0a0f;
+            --bg-card: #12121a;
+            --bg-elevated: #1a1a24;
+            --bg-input: #0d0d14;
+            --text-primary: #f0f0f5;
+            --text-secondary: #8888a0;
+            --accent-orange: #f7931a;
+            --accent-green: #10b981;
+            --accent-red: #ef4444;
+            --accent-blue: #3b82f6;
+            --accent-purple: #8b5cf6;
+            --accent-yellow: #eab308;
+            --border: #2a2a3a;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg-dark);
+            color: var(--text-primary);
+            line-height: 1.7;
+            padding: 20px;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .back-link {
+            color: var(--accent-orange);
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 20px;
+            font-size: 0.9rem;
+        }
+
+        .back-link:hover { text-decoration: underline; }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, var(--accent-orange), var(--accent-yellow));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle { color: var(--text-secondary); font-size: 1.2rem; margin-bottom: 30px; }
+
+        .section {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 30px;
+            margin-bottom: 25px;
+        }
+
+        h2 { color: var(--accent-orange); margin-bottom: 15px; font-size: 1.4rem; }
+        h3 { color: var(--accent-blue); margin: 20px 0 10px; font-size: 1.1rem; }
+        p { color: var(--text-secondary); margin-bottom: 15px; }
+
+        .analogy {
+            background: var(--bg-elevated);
+            border-left: 4px solid var(--accent-purple);
+            padding: 20px;
+            border-radius: 0 10px 10px 0;
+            margin: 20px 0;
+        }
+
+        .analogy-title {
+            color: var(--text-primary);
+            font-weight: 600;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .demo-container {
+            background: var(--bg-elevated);
+            border-radius: 10px;
+            padding: 25px;
+            margin: 20px 0;
+        }
+
+        .mining-display {
+            background: var(--bg-input);
+            border-radius: 8px;
+            padding: 20px;
+            margin: 15px 0;
+            font-family: 'Monaco', 'Menlo', monospace;
+            font-size: 0.85rem;
+        }
+
+        .hash-line {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 8px 0;
+            flex-wrap: wrap;
+        }
+
+        .hash-label {
+            color: var(--text-secondary);
+            min-width: 100px;
+        }
+
+        .hash-value {
+            word-break: break-all;
+            color: var(--accent-blue);
+        }
+
+        .hash-value.winner {
+            color: var(--accent-green);
+            font-weight: bold;
+        }
+
+        .hash-value.loser {
+            color: var(--accent-red);
+            opacity: 0.6;
+        }
+
+        .target-display {
+            background: var(--bg-dark);
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            border: 2px solid var(--accent-yellow);
+        }
+
+        .nonce-counter {
+            font-size: 3rem;
+            font-weight: 700;
+            color: var(--accent-orange);
+            text-align: center;
+            margin: 20px 0;
+            font-family: 'Monaco', monospace;
+        }
+
+        .attempts-counter {
+            text-align: center;
+            color: var(--text-secondary);
+            margin-bottom: 20px;
+        }
+
+        button {
+            background: linear-gradient(135deg, var(--accent-orange), #ea580c);
+            color: white;
+            border: none;
+            padding: 14px 28px;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s;
+            margin: 5px;
+        }
+
+        button:hover { transform: translateY(-2px); }
+        button:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+        button.secondary {
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin: 20px 0;
+        }
+
+        .difficulty-slider {
+            width: 100%;
+            margin: 20px 0;
+        }
+
+        .difficulty-slider input {
+            width: 100%;
+            height: 8px;
+            border-radius: 4px;
+            background: var(--bg-input);
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        .difficulty-slider input::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: var(--accent-orange);
+            cursor: pointer;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .stat-box {
+            background: var(--bg-input);
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--accent-orange);
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        .info-box {
+            background: rgba(59, 130, 246, 0.1);
+            border: 1px solid rgba(59, 130, 246, 0.3);
+            border-radius: 8px;
+            padding: 15px;
+            margin: 15px 0;
+        }
+
+        .success-box {
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            border-radius: 8px;
+            padding: 15px;
+            margin: 15px 0;
+            text-align: center;
+        }
+
+        .warning-box {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            border-radius: 8px;
+            padding: 15px;
+            margin: 15px 0;
+        }
+
+        code {
+            background: var(--bg-elevated);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: monospace;
+            color: var(--accent-orange);
+        }
+
+        ul { margin: 15px 0 15px 20px; color: var(--text-secondary); }
+        li { margin-bottom: 8px; }
+
+        .leading-zeros {
+            color: var(--accent-green);
+            font-weight: bold;
+        }
+
+        .hash-visual {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 2px;
+            margin: 10px 0;
+        }
+
+        .hash-char {
+            width: 18px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: monospace;
+            font-size: 0.8rem;
+            border-radius: 3px;
+        }
+
+        .hash-char.zero {
+            background: var(--accent-green);
+            color: white;
+        }
+
+        .hash-char.nonzero {
+            background: var(--bg-input);
+            color: var(--text-secondary);
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 20px;
+            background: var(--bg-input);
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 15px 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent-orange), var(--accent-yellow));
+            transition: width 0.1s;
+        }
+
+        .myth-buster {
+            background: linear-gradient(135deg, rgba(239, 68, 68, 0.1), rgba(239, 68, 68, 0.05));
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+
+        .myth-buster h4 {
+            color: var(--accent-red);
+            margin-bottom: 10px;
+        }
+
+        .comparison {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        @media (max-width: 600px) {
+            .comparison { grid-template-columns: 1fr; }
+        }
+
+        .comparison-card {
+            background: var(--bg-input);
+            border-radius: 10px;
+            padding: 20px;
+        }
+
+        .comparison-card h4 { margin-bottom: 10px; color: var(--text-primary); }
+        .comparison-card.wrong { border-top: 3px solid var(--accent-red); }
+        .comparison-card.right { border-top: 3px solid var(--accent-green); }
+    </style>
+</head>
+<body>
+    <a href="index.html" class="back-link">← Back to all topics</a>
+
+    <h1>Mining: It's a Lottery</h1>
+    <p class="subtitle">Miners aren't solving complex math — they're playing the world's most expensive guessing game</p>
+
+    <div class="section">
+        <h2>The Common Misconception</h2>
+
+        <div class="comparison">
+            <div class="comparison-card wrong">
+                <h4>❌ What people think</h4>
+                <p style="color: var(--text-secondary); font-size: 0.9rem;">"Miners solve complex mathematical equations"</p>
+                <p style="color: var(--text-secondary); font-size: 0.9rem;">"It requires mathematical genius"</p>
+                <p style="color: var(--text-secondary); font-size: 0.9rem;">"More computing power = smarter solutions"</p>
+            </div>
+            <div class="comparison-card right">
+                <h4>✓ What actually happens</h4>
+                <p style="color: var(--text-secondary); font-size: 0.9rem;">"Miners guess random numbers until one works"</p>
+                <p style="color: var(--text-secondary); font-size: 0.9rem;">"It requires no skill, only luck and power"</p>
+                <p style="color: var(--text-secondary); font-size: 0.9rem;">"More computing power = more guesses per second"</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>The Lottery Analogy</h2>
+
+        <div class="analogy">
+            <div class="analogy-title">🎰 Think: Rolling Dice</div>
+            <p style="margin: 0; color: var(--text-secondary);">
+                Imagine everyone is rolling a billion-sided die. The first person to roll a number below 1,000 wins. There's no skill — you just roll as fast as possible and hope to get lucky.
+            </p>
+            <p style="margin: 15px 0 0; color: var(--text-secondary);">
+                Someone with 10 dice can roll 10x faster than someone with 1 die. They're more likely to win, but each individual roll has the same odds. That's Bitcoin mining.
+            </p>
+        </div>
+
+        <div class="analogy">
+            <div class="analogy-title">🔢 The Actual Process</div>
+            <p style="margin: 0; color: var(--text-secondary);">
+                1. Take the block data (transactions, previous block hash, timestamp)<br>
+                2. Add a random number called a <strong>nonce</strong><br>
+                3. Hash it all with SHA-256<br>
+                4. Check: does the hash start with enough zeros?<br>
+                5. No? Change the nonce and try again. Yes? You win!
+            </p>
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>Interactive Demo: Mine a Block</h2>
+
+        <div class="demo-container">
+            <h3>Difficulty Level</h3>
+            <p style="font-size: 0.9rem;">More leading zeros required = harder to find a valid hash</p>
+
+            <div class="difficulty-slider">
+                <input type="range" id="difficulty" min="1" max="5" value="2" oninput="updateDifficulty()">
+                <div style="display: flex; justify-content: space-between; color: var(--text-secondary); font-size: 0.8rem;">
+                    <span>Easy (1 zero)</span>
+                    <span>Hard (5 zeros)</span>
+                </div>
+            </div>
+
+            <div class="target-display">
+                <div style="color: var(--accent-yellow); font-weight: 600; margin-bottom: 5px;">Target: Hash must start with</div>
+                <div id="targetDisplay" style="font-family: monospace; font-size: 1.2rem;"></div>
+            </div>
+
+            <h3>Block Data</h3>
+            <div class="mining-display">
+                <div class="hash-line">
+                    <span class="hash-label">Block #:</span>
+                    <span id="blockNumber">12345</span>
+                </div>
+                <div class="hash-line">
+                    <span class="hash-label">Transactions:</span>
+                    <span style="color: var(--text-secondary);">[Alice→Bob: 0.5 BTC, Carol→Dave: 1.2 BTC, ...]</span>
+                </div>
+                <div class="hash-line">
+                    <span class="hash-label">Prev Hash:</span>
+                    <span style="color: var(--text-secondary);">00000a3b7c...</span>
+                </div>
+            </div>
+
+            <div class="nonce-counter">
+                Nonce: <span id="nonceValue">0</span>
+            </div>
+
+            <div class="attempts-counter">
+                Attempts: <span id="attempts">0</span> | Hash rate: <span id="hashRate">0</span>/sec
+            </div>
+
+            <div class="mining-display">
+                <div class="hash-line">
+                    <span class="hash-label">Current Hash:</span>
+                </div>
+                <div id="hashVisual" class="hash-visual"></div>
+                <div id="currentHash" class="hash-value" style="margin-top: 10px; font-size: 0.75rem;"></div>
+            </div>
+
+            <div class="controls">
+                <button onclick="startMining()" id="startBtn">⛏️ Start Mining</button>
+                <button onclick="stopMining()" id="stopBtn" disabled class="secondary">⏹️ Stop</button>
+                <button onclick="mineOneStep()" class="secondary">Step Once</button>
+                <button onclick="resetMining()" class="secondary">Reset</button>
+            </div>
+
+            <div id="result"></div>
+
+            <div class="stats-grid">
+                <div class="stat-box">
+                    <div class="stat-value" id="blocksFound">0</div>
+                    <div class="stat-label">Blocks Found</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-value" id="avgAttempts">-</div>
+                    <div class="stat-label">Avg Attempts</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-value" id="expectedAttempts">-</div>
+                    <div class="stat-label">Expected (16^n)</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>Why Leading Zeros?</h2>
+
+        <p>A SHA-256 hash is just a big number. Requiring leading zeros is the same as saying "the hash must be less than some target number."</p>
+
+        <div class="info-box">
+            <strong>Example:</strong> If we require 4 leading zeros, the hash must be less than <code>0001000000...</code> (in hex). Since each hex character has 16 possible values, requiring N zeros means only 1 in 16<sup>N</sup> hashes will qualify.
+        </div>
+
+        <table style="width: 100%; border-collapse: collapse; margin: 20px 0;">
+            <tr style="background: var(--bg-elevated);">
+                <th style="padding: 12px; text-align: left; border-bottom: 1px solid var(--border);">Leading Zeros</th>
+                <th style="padding: 12px; text-align: left; border-bottom: 1px solid var(--border);">Odds</th>
+                <th style="padding: 12px; text-align: left; border-bottom: 1px solid var(--border);">Avg Guesses Needed</th>
+            </tr>
+            <tr>
+                <td style="padding: 12px; border-bottom: 1px solid var(--border); color: var(--text-secondary);">1</td>
+                <td style="padding: 12px; border-bottom: 1px solid var(--border); color: var(--text-secondary);">1 in 16</td>
+                <td style="padding: 12px; border-bottom: 1px solid var(--border); color: var(--text-secondary);">~16</td>
+            </tr>
+            <tr>
+                <td style="padding: 12px; border-bottom: 1px solid var(--border); color: var(--text-secondary);">2</td>
+                <td style="padding: 12px; border-bottom: 1px solid var(--border); color: var(--text-secondary);">1 in 256</td>
+                <td style="padding: 12px; border-bottom: 1px solid var(--border); color: var(--text-secondary);">~256</td>
+            </tr>
+            <tr>
+                <td style="padding: 12px; border-bottom: 1px solid var(--border); color: var(--text-secondary);">4</td>
+                <td style="padding: 12px; border-bottom: 1px solid var(--border); color: var(--text-secondary);">1 in 65,536</td>
+                <td style="padding: 12px; border-bottom: 1px solid var(--border); color: var(--text-secondary);">~65,536</td>
+            </tr>
+            <tr>
+                <td style="padding: 12px; border-bottom: 1px solid var(--border); color: var(--text-secondary);">19 (real Bitcoin)</td>
+                <td style="padding: 12px; border-bottom: 1px solid var(--border); color: var(--text-secondary);">1 in 10<sup>23</sup></td>
+                <td style="padding: 12px; border-bottom: 1px solid var(--border); color: var(--text-secondary);">~hundreds of quintillions</td>
+            </tr>
+        </table>
+    </div>
+
+    <div class="section">
+        <h2>Difficulty Adjustment</h2>
+
+        <p>Bitcoin adjusts the difficulty every 2,016 blocks (~2 weeks) to maintain an average of 10 minutes between blocks.</p>
+
+        <div class="analogy">
+            <div class="analogy-title">🎯 Think: Moving the Goalpost</div>
+            <p style="margin: 0; color: var(--text-secondary);">
+                If blocks are being found too fast (more miners joined), Bitcoin makes the target smaller — more leading zeros required. If too slow (miners left), it makes the target larger — fewer zeros required.
+            </p>
+            <p style="margin: 15px 0 0; color: var(--text-secondary);">
+                This is why Bitcoin always produces a block roughly every 10 minutes, regardless of whether there are 100 or 1 million miners competing.
+            </p>
+        </div>
+
+        <div class="info-box">
+            <strong>Real numbers:</strong> As of late 2024, Bitcoin miners collectively perform about 500 quintillion (500 × 10<sup>18</sup>) hashes per second. The difficulty is set so that even at this rate, it takes ~10 minutes to find a valid block.
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>Why Energy Matters</h2>
+
+        <div class="myth-buster">
+            <h4>Myth: "Mining energy is wasted"</h4>
+            <p style="color: var(--text-secondary);">The energy isn't wasted — it's the security mechanism. The energy expenditure represents real-world cost that an attacker would need to match. Without this cost, anyone could rewrite Bitcoin's history.</p>
+        </div>
+
+        <h3>Proof of Work = Proof of Energy Spent</h3>
+        <ul>
+            <li>Finding a valid hash proves you did computational work</li>
+            <li>Computational work requires electricity</li>
+            <li>Electricity costs money</li>
+            <li>Therefore: a valid block represents real economic cost</li>
+        </ul>
+
+        <p>To attack Bitcoin, you'd need to outspend all honest miners combined. At current rates, that's billions of dollars in hardware and energy — making attacks economically irrational.</p>
+    </div>
+
+    <div class="section">
+        <h2>What Miners Actually Win</h2>
+
+        <ul>
+            <li><strong>Block Subsidy:</strong> Currently 3.125 BTC per block (halves every ~4 years)</li>
+            <li><strong>Transaction Fees:</strong> All fees from transactions included in the block</li>
+        </ul>
+
+        <p>At ~$40,000/BTC, a block is worth $125,000+ in subsidy alone. This incentive drives miners to invest in hardware and energy, which in turn secures the network.</p>
+
+        <div class="success-box">
+            <strong>The beautiful incentive loop:</strong> Miners spend real resources (energy) to secure the network, and are rewarded with Bitcoin. This aligns their profit motive with network security.
+        </div>
+    </div>
+
+    <script>
+        let mining = false;
+        let nonce = 0;
+        let attempts = 0;
+        let difficulty = 2;
+        let blocksFound = 0;
+        let totalAttempts = 0;
+        let startTime = 0;
+        let miningInterval = null;
+
+        async function sha256(message) {
+            const msgBuffer = new TextEncoder().encode(message);
+            const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
+            const hashArray = Array.from(new Uint8Array(hashBuffer));
+            return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+        }
+
+        function updateDifficulty() {
+            difficulty = parseInt(document.getElementById('difficulty').value);
+            const target = '0'.repeat(difficulty) + 'f'.repeat(64 - difficulty);
+            document.getElementById('targetDisplay').innerHTML =
+                '<span class="leading-zeros">' + '0'.repeat(difficulty) + '</span>' +
+                '<span style="color: var(--text-secondary);">' + 'x'.repeat(64 - difficulty) + '</span>';
+            document.getElementById('expectedAttempts').textContent = Math.pow(16, difficulty).toLocaleString();
+        }
+
+        function renderHash(hash) {
+            const visual = document.getElementById('hashVisual');
+            visual.innerHTML = hash.split('').map((char, i) => {
+                const isZero = char === '0' && i < difficulty;
+                return `<span class="hash-char ${isZero ? 'zero' : 'nonzero'}">${char}</span>`;
+            }).join('');
+
+            const hashEl = document.getElementById('currentHash');
+            hashEl.textContent = hash;
+
+            const leadingZeros = hash.match(/^0*/)[0].length;
+            if (leadingZeros >= difficulty) {
+                hashEl.className = 'hash-value winner';
+            } else {
+                hashEl.className = 'hash-value loser';
+            }
+        }
+
+        async function mineOneStep() {
+            const blockData = `Block:12345|Prev:00000a3b7c|Nonce:${nonce}`;
+            const hash = await sha256(blockData);
+
+            document.getElementById('nonceValue').textContent = nonce.toLocaleString();
+            attempts++;
+            document.getElementById('attempts').textContent = attempts.toLocaleString();
+
+            renderHash(hash);
+
+            const leadingZeros = hash.match(/^0*/)[0].length;
+            if (leadingZeros >= difficulty) {
+                // Found a valid block!
+                blocksFound++;
+                totalAttempts += attempts;
+                document.getElementById('blocksFound').textContent = blocksFound;
+                document.getElementById('avgAttempts').textContent = Math.round(totalAttempts / blocksFound).toLocaleString();
+
+                document.getElementById('result').innerHTML = `
+                    <div class="success-box">
+                        🎉 <strong>Block Found!</strong><br>
+                        Nonce: ${nonce.toLocaleString()}<br>
+                        Attempts: ${attempts.toLocaleString()}<br>
+                        Hash: ${hash.substring(0, 20)}...
+                    </div>
+                `;
+
+                stopMining();
+                return true;
+            }
+
+            nonce++;
+            return false;
+        }
+
+        async function miningLoop() {
+            const batchSize = 100;
+            for (let i = 0; i < batchSize && mining; i++) {
+                const found = await mineOneStep();
+                if (found) return;
+            }
+
+            const elapsed = (Date.now() - startTime) / 1000;
+            const rate = Math.round(attempts / elapsed);
+            document.getElementById('hashRate').textContent = rate.toLocaleString();
+
+            if (mining) {
+                miningInterval = setTimeout(miningLoop, 10);
+            }
+        }
+
+        function startMining() {
+            if (mining) return;
+            mining = true;
+            startTime = Date.now();
+            document.getElementById('startBtn').disabled = true;
+            document.getElementById('stopBtn').disabled = false;
+            document.getElementById('result').innerHTML = '';
+            miningLoop();
+        }
+
+        function stopMining() {
+            mining = false;
+            clearTimeout(miningInterval);
+            document.getElementById('startBtn').disabled = false;
+            document.getElementById('stopBtn').disabled = true;
+        }
+
+        function resetMining() {
+            stopMining();
+            nonce = 0;
+            attempts = 0;
+            document.getElementById('nonceValue').textContent = '0';
+            document.getElementById('attempts').textContent = '0';
+            document.getElementById('hashRate').textContent = '0';
+            document.getElementById('currentHash').textContent = '';
+            document.getElementById('hashVisual').innerHTML = '';
+            document.getElementById('result').innerHTML = '';
+        }
+
+        // Initialize
+        updateDifficulty();
+    </script>
+</body>
+</html>

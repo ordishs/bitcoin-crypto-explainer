@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Confirmations & Finality - Bitcoin Explained</title>
+    <style>
+        :root {
+            --bg-dark: #0a0a0f; --bg-card: #12121a; --bg-elevated: #1a1a24; --bg-input: #0d0d14;
+            --text-primary: #f0f0f5; --text-secondary: #8888a0;
+            --accent-orange: #f7931a; --accent-green: #10b981; --accent-red: #ef4444;
+            --accent-blue: #3b82f6; --accent-purple: #8b5cf6; --border: #2a2a3a;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: var(--bg-dark); color: var(--text-primary); line-height: 1.7; padding: 20px; max-width: 900px; margin: 0 auto; }
+        .back-link { color: var(--accent-orange); text-decoration: none; display: inline-flex; align-items: center; gap: 8px; margin-bottom: 20px; font-size: 0.9rem; }
+        h1 { font-size: 2.5rem; margin-bottom: 10px; background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .subtitle { color: var(--text-secondary); font-size: 1.2rem; margin-bottom: 30px; }
+        .section { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 30px; margin-bottom: 25px; }
+        h2 { color: var(--accent-orange); margin-bottom: 15px; }
+        h3 { color: var(--accent-blue); margin: 20px 0 10px; }
+        p { color: var(--text-secondary); margin-bottom: 15px; }
+        .analogy { background: var(--bg-elevated); border-left: 4px solid var(--accent-purple); padding: 20px; border-radius: 0 10px 10px 0; margin: 20px 0; }
+        .analogy-title { color: var(--text-primary); font-weight: 600; margin-bottom: 10px; }
+        .info-box { background: rgba(59, 130, 246, 0.1); border: 1px solid rgba(59, 130, 246, 0.3); border-radius: 8px; padding: 15px; margin: 15px 0; }
+        .warning-box { background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.3); border-radius: 8px; padding: 15px; margin: 15px 0; }
+        .success-box { background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.3); border-radius: 8px; padding: 15px; margin: 15px 0; }
+        ul { margin: 15px 0 15px 20px; color: var(--text-secondary); }
+        li { margin-bottom: 8px; }
+        code { background: var(--bg-elevated); padding: 2px 6px; border-radius: 4px; font-family: monospace; color: var(--accent-orange); }
+        .blockchain { display: flex; gap: 10px; overflow-x: auto; padding: 20px 0; align-items: center; }
+        .block { min-width: 80px; padding: 15px; background: var(--bg-input); border-radius: 8px; text-align: center; border: 2px solid var(--border); position: relative; }
+        .block.confirmed { border-color: var(--accent-green); background: rgba(16, 185, 129, 0.1); }
+        .block.current { border-color: var(--accent-orange); background: rgba(247, 147, 26, 0.1); }
+        .block.pending { border-color: var(--accent-purple); border-style: dashed; }
+        .block-num { font-weight: 700; color: var(--text-primary); }
+        .block-label { font-size: 0.7rem; color: var(--text-secondary); margin-top: 5px; }
+        .chain-link { color: var(--text-secondary); font-size: 1.5rem; }
+        .conf-table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+        .conf-table th, .conf-table td { padding: 12px; text-align: left; border-bottom: 1px solid var(--border); }
+        .conf-table th { background: var(--bg-elevated); color: var(--text-primary); }
+        .conf-table td { color: var(--text-secondary); }
+        .probability { font-weight: 700; }
+        .probability.high { color: var(--accent-green); }
+        .probability.medium { color: var(--accent-orange); }
+        .probability.low { color: var(--accent-red); }
+        .demo-container { background: var(--bg-elevated); border-radius: 10px; padding: 25px; margin: 20px 0; }
+        .slider-container { margin: 20px 0; }
+        .slider-container input { width: 100%; }
+        button { background: linear-gradient(135deg, var(--accent-orange), #ea580c); color: white; border: none; padding: 12px 24px; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer; margin: 5px; }
+        button.secondary { background: var(--bg-input); border: 1px solid var(--border); }
+        .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px; margin: 20px 0; }
+        .stat { background: var(--bg-input); padding: 15px; border-radius: 8px; text-align: center; }
+        .stat-value { font-size: 1.5rem; font-weight: 700; color: var(--accent-orange); }
+        .stat-label { font-size: 0.8rem; color: var(--text-secondary); }
+    </style>
+</head>
+<body>
+    <a href="index.html" class="back-link">← Back to all topics</a>
+    <h1>Confirmations & Finality</h1>
+    <p class="subtitle">Why "6 confirmations" became the gold standard, and when you need fewer (or more)</p>
+
+    <div class="section">
+        <h2>The Confusion</h2>
+        <p>"My transaction is 'confirmed' but my exchange says to wait for 6 confirmations. Is my money safe or not?"</p>
+        <p>In Bitcoin, finality is <strong>probabilistic, not absolute</strong>. Each confirmation makes reversal exponentially harder, but technically never impossible.</p>
+    </div>
+
+    <div class="section">
+        <h2>What is a Confirmation?</h2>
+        <p>When your transaction is included in a block, it has <strong>1 confirmation</strong>. Every subsequent block adds another confirmation.</p>
+
+        <div class="blockchain">
+            <div class="block confirmed">
+                <div class="block-num">#100</div>
+                <div class="block-label">6 conf</div>
+            </div>
+            <span class="chain-link">→</span>
+            <div class="block confirmed">
+                <div class="block-num">#101</div>
+                <div class="block-label">5 conf</div>
+            </div>
+            <span class="chain-link">→</span>
+            <div class="block confirmed">
+                <div class="block-num">#102</div>
+                <div class="block-label">4 conf</div>
+            </div>
+            <span class="chain-link">→</span>
+            <div class="block confirmed">
+                <div class="block-num">#103</div>
+                <div class="block-label">3 conf</div>
+            </div>
+            <span class="chain-link">→</span>
+            <div class="block confirmed">
+                <div class="block-num">#104</div>
+                <div class="block-label">2 conf</div>
+            </div>
+            <span class="chain-link">→</span>
+            <div class="block current">
+                <div class="block-num">#105</div>
+                <div class="block-label">1 conf (your TX)</div>
+            </div>
+            <span class="chain-link">→</span>
+            <div class="block pending">
+                <div class="block-num">#106</div>
+                <div class="block-label">Mining...</div>
+            </div>
+        </div>
+
+        <div class="info-box">
+            <strong>Each block takes ~10 minutes</strong>, so 6 confirmations ≈ 1 hour. But block times vary — could be 5 minutes or 30 minutes between blocks.
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>Why Confirmations Matter: The Reorg Risk</h2>
+
+        <div class="analogy">
+            <div class="analogy-title">🏗️ Think: Building on Foundations</div>
+            <p style="margin: 0; color: var(--text-secondary);">Each block is like a floor of a building, with your transaction inside. To "undo" your transaction, an attacker would need to demolish your floor AND rebuild every floor above it faster than honest builders keep adding new floors.</p>
+            <p style="margin: 15px 0 0; color: var(--text-secondary);">1 floor above? Maybe possible. 6 floors above? Virtually impossible without controlling most of the world's mining power.</p>
+        </div>
+
+        <h3>What's a chain reorganization?</h3>
+        <p>Sometimes two miners find valid blocks simultaneously. The network temporarily has two competing chains. Eventually, one chain gets more work and "wins" — the other is abandoned, and its transactions return to the mempool.</p>
+
+        <div class="warning-box">
+            <strong>The danger:</strong> An attacker could send you Bitcoin, wait for 1 confirmation, then mine a competing chain that doesn't include that transaction. If their chain wins, your payment vanishes. This is called a <strong>double-spend attack</strong>.
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>The Math Behind 6 Confirmations</h2>
+
+        <p>Satoshi's whitepaper calculated the probability of an attacker catching up to the honest chain based on their hashrate percentage:</p>
+
+        <table class="conf-table">
+            <tr>
+                <th>Attacker Hashrate</th>
+                <th>1 Conf</th>
+                <th>3 Conf</th>
+                <th>6 Conf</th>
+            </tr>
+            <tr>
+                <td>10%</td>
+                <td class="probability medium">20.5%</td>
+                <td class="probability high">1.3%</td>
+                <td class="probability high">0.02%</td>
+            </tr>
+            <tr>
+                <td>30%</td>
+                <td class="probability low">45.0%</td>
+                <td class="probability medium">13.0%</td>
+                <td class="probability high">2.1%</td>
+            </tr>
+            <tr>
+                <td>45%</td>
+                <td class="probability low">72.0%</td>
+                <td class="probability low">47.0%</td>
+                <td class="probability medium">26.0%</td>
+            </tr>
+        </table>
+
+        <div class="info-box">
+            <strong>Why 6?</strong> With an attacker having &lt;30% hashrate (realistic), 6 confirmations reduces double-spend probability to near zero. It's a practical balance between security and wait time.
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>How Many Confirmations Do You Need?</h2>
+
+        <table class="conf-table">
+            <tr>
+                <th>Situation</th>
+                <th>Recommended</th>
+                <th>Reasoning</th>
+            </tr>
+            <tr>
+                <td>Coffee purchase</td>
+                <td><strong>0 (unconfirmed)</strong></td>
+                <td>Low value, trusted relationship, instant</td>
+            </tr>
+            <tr>
+                <td>Online purchase</td>
+                <td><strong>1-2</strong></td>
+                <td>Moderate value, some risk acceptable</td>
+            </tr>
+            <tr>
+                <td>Larger payments</td>
+                <td><strong>3</strong></td>
+                <td>Good balance of speed and security</td>
+            </tr>
+            <tr>
+                <td>Exchange deposits</td>
+                <td><strong>3-6</strong></td>
+                <td>Exchanges are common attack targets</td>
+            </tr>
+            <tr>
+                <td>Large transactions</td>
+                <td><strong>6+</strong></td>
+                <td>Standard "final" threshold</td>
+            </tr>
+            <tr>
+                <td>Life-changing amounts</td>
+                <td><strong>60+</strong></td>
+                <td>Maximum paranoia for maximum value</td>
+            </tr>
+        </table>
+    </div>
+
+    <div class="section">
+        <h2>Interactive: Watch Confirmations Grow</h2>
+        <div class="demo-container">
+            <div id="chainVisual" class="blockchain"></div>
+
+            <div class="stats">
+                <div class="stat">
+                    <div class="stat-value" id="confCount">0</div>
+                    <div class="stat-label">Confirmations</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value" id="reorgProb">100%</div>
+                    <div class="stat-label">Reversal Risk (30% attacker)</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value" id="securityLevel">⚠️</div>
+                    <div class="stat-label">Security Level</div>
+                </div>
+            </div>
+
+            <div style="text-align: center; margin-top: 20px;">
+                <button onclick="mineBlock()">⛏️ Mine Next Block (+10 min)</button>
+                <button onclick="resetChain()" class="secondary">Reset</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>Zero-Confirmation Transactions</h2>
+        <p>Unconfirmed transactions are visible in the mempool but not yet in a block. They're useful for speed but come with risks:</p>
+
+        <div class="success-box">
+            <strong>When 0-conf is okay:</strong>
+            <ul style="margin: 10px 0 0 20px;">
+                <li>Small purchases from trusted merchants</li>
+                <li>You can verify the transaction is broadcasting</li>
+                <li>RBF (Replace-By-Fee) is disabled on the transaction</li>
+            </ul>
+        </div>
+
+        <div class="warning-box">
+            <strong>When to avoid 0-conf:</strong>
+            <ul style="margin: 10px 0 0 20px;">
+                <li>High-value transactions</li>
+                <li>Anonymous/untrusted counterparties</li>
+                <li>RBF is enabled (can easily be replaced)</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        let confirmations = 0;
+        const probabilities = [100, 45.0, 22.4, 13.0, 8.1, 5.2, 2.1, 1.0, 0.5, 0.2, 0.1];
+
+        function renderChain() {
+            const chain = document.getElementById('chainVisual');
+            let html = '';
+
+            for (let i = 0; i <= confirmations + 1; i++) {
+                if (i > 0) html += '<span class="chain-link">→</span>';
+
+                if (i < confirmations) {
+                    html += `<div class="block confirmed"><div class="block-num">#${100 + i}</div><div class="block-label">${confirmations - i} conf ago</div></div>`;
+                } else if (i === confirmations) {
+                    html += `<div class="block current"><div class="block-num">#${100 + i}</div><div class="block-label">Your TX (${confirmations} conf)</div></div>`;
+                } else {
+                    html += `<div class="block pending"><div class="block-num">#${100 + i}</div><div class="block-label">Mining...</div></div>`;
+                }
+            }
+            chain.innerHTML = html;
+        }
+
+        function updateStats() {
+            document.getElementById('confCount').textContent = confirmations;
+            const prob = confirmations < probabilities.length ? probabilities[confirmations] : 0;
+            document.getElementById('reorgProb').textContent = prob.toFixed(1) + '%';
+
+            let security = '⚠️ Risky';
+            if (confirmations >= 6) security = '✅ Secure';
+            else if (confirmations >= 3) security = '🟡 Good';
+            else if (confirmations >= 1) security = '🟠 Moderate';
+            document.getElementById('securityLevel').textContent = security;
+        }
+
+        function mineBlock() {
+            if (confirmations < 10) {
+                confirmations++;
+                renderChain();
+                updateStats();
+            }
+        }
+
+        function resetChain() {
+            confirmations = 0;
+            renderChain();
+            updateStats();
+        }
+
+        renderChain();
+        updateStats();
+    </script>
+</body>
+</html>

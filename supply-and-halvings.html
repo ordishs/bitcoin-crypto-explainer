@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>21 Million Cap & Halvings - Bitcoin Explained</title>
+    <style>
+        :root { --bg-dark: #0a0a0f; --bg-card: #12121a; --bg-elevated: #1a1a24; --bg-input: #0d0d14; --text-primary: #f0f0f5; --text-secondary: #8888a0; --accent-orange: #f7931a; --accent-green: #10b981; --accent-red: #ef4444; --accent-blue: #3b82f6; --accent-purple: #8b5cf6; --accent-yellow: #eab308; --border: #2a2a3a; }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: var(--bg-dark); color: var(--text-primary); line-height: 1.7; padding: 20px; max-width: 900px; margin: 0 auto; }
+        .back-link { color: var(--accent-orange); text-decoration: none; margin-bottom: 20px; display: inline-block; }
+        h1 { font-size: 2.5rem; margin-bottom: 10px; background: linear-gradient(135deg, var(--accent-yellow), var(--accent-orange)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .subtitle { color: var(--text-secondary); font-size: 1.2rem; margin-bottom: 30px; }
+        .section { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 30px; margin-bottom: 25px; }
+        h2 { color: var(--accent-orange); margin-bottom: 15px; }
+        h3 { color: var(--accent-blue); margin: 20px 0 10px; }
+        p { color: var(--text-secondary); margin-bottom: 15px; }
+        .analogy { background: var(--bg-elevated); border-left: 4px solid var(--accent-purple); padding: 20px; border-radius: 0 10px 10px 0; margin: 20px 0; }
+        .analogy-title { color: var(--text-primary); font-weight: 600; margin-bottom: 10px; }
+        .info-box { background: rgba(59, 130, 246, 0.1); border: 1px solid rgba(59, 130, 246, 0.3); border-radius: 8px; padding: 15px; margin: 15px 0; }
+        .success-box { background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.3); border-radius: 8px; padding: 15px; margin: 15px 0; }
+        ul { margin: 15px 0 15px 20px; color: var(--text-secondary); }
+        li { margin-bottom: 8px; }
+        code { background: var(--bg-elevated); padding: 2px 6px; border-radius: 4px; font-family: monospace; color: var(--accent-orange); }
+        .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 15px; margin: 20px 0; }
+        .stat { background: var(--bg-input); padding: 20px; border-radius: 8px; text-align: center; }
+        .stat-value { font-size: 1.8rem; font-weight: 700; color: var(--accent-orange); }
+        .stat-label { font-size: 0.85rem; color: var(--text-secondary); }
+        .halving-timeline { position: relative; padding: 20px 0; }
+        .halving-event { display: flex; align-items: center; gap: 20px; padding: 15px; margin: 10px 0; background: var(--bg-input); border-radius: 10px; border-left: 4px solid var(--accent-orange); }
+        .halving-event.past { opacity: 0.7; border-left-color: var(--accent-green); }
+        .halving-event.current { border-left-color: var(--accent-yellow); background: rgba(234, 179, 8, 0.1); }
+        .halving-event.future { border-left-color: var(--accent-purple); border-style: dashed; }
+        .halving-year { font-size: 1.2rem; font-weight: 700; min-width: 80px; color: var(--text-primary); }
+        .halving-details { flex: 1; }
+        .halving-reward { color: var(--accent-orange); font-weight: 600; }
+        .supply-bar { height: 40px; background: var(--bg-input); border-radius: 8px; overflow: hidden; margin: 20px 0; position: relative; }
+        .supply-fill { height: 100%; background: linear-gradient(90deg, var(--accent-orange), var(--accent-yellow)); transition: width 1s; display: flex; align-items: center; justify-content: flex-end; padding-right: 10px; color: var(--bg-dark); font-weight: 600; }
+        .supply-label { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); color: var(--text-secondary); font-size: 0.85rem; }
+        table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid var(--border); }
+        th { background: var(--bg-elevated); color: var(--text-primary); }
+        td { color: var(--text-secondary); }
+        .chart-container { background: var(--bg-input); border-radius: 10px; padding: 20px; margin: 20px 0; }
+        .bar-chart { display: flex; align-items: flex-end; gap: 8px; height: 200px; padding-top: 20px; }
+        .bar { flex: 1; background: linear-gradient(180deg, var(--accent-orange), var(--accent-yellow)); border-radius: 4px 4px 0 0; position: relative; min-width: 30px; transition: height 0.5s; }
+        .bar-label { position: absolute; bottom: -25px; left: 50%; transform: translateX(-50%); font-size: 0.7rem; color: var(--text-secondary); white-space: nowrap; }
+        .bar-value { position: absolute; top: -20px; left: 50%; transform: translateX(-50%); font-size: 0.7rem; color: var(--accent-orange); }
+    </style>
+</head>
+<body>
+    <a href="index.html" class="back-link">← Back to all topics</a>
+    <h1>21 Million & Halvings</h1>
+    <p class="subtitle">Bitcoin's fixed supply and predictable emission schedule</p>
+
+    <div class="section">
+        <h2>The 21 Million Cap</h2>
+        <p>There will only ever be 21 million Bitcoin. This isn't a goal or a promise — it's <strong>mathematically enforced</strong> by the protocol. Every node verifies that new blocks don't create more Bitcoin than allowed.</p>
+
+        <div class="stats">
+            <div class="stat">
+                <div class="stat-value">21M</div>
+                <div class="stat-label">Maximum Supply</div>
+            </div>
+            <div class="stat">
+                <div class="stat-value">~19.6M</div>
+                <div class="stat-label">Currently Mined</div>
+            </div>
+            <div class="stat">
+                <div class="stat-value">~93%</div>
+                <div class="stat-label">Already Issued</div>
+            </div>
+            <div class="stat">
+                <div class="stat-value">~2140</div>
+                <div class="stat-label">Last Bitcoin Mined</div>
+            </div>
+        </div>
+
+        <h3>Supply Progress</h3>
+        <div class="supply-bar">
+            <div class="supply-fill" style="width: 93%;">19.6M</div>
+            <span class="supply-label">21M total</span>
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>What's a Halving?</h2>
+        <p>Every 210,000 blocks (~4 years), the block reward is cut in half. This is called a <strong>halving</strong>. It's how Bitcoin controls its inflation rate and ensures the 21 million cap.</p>
+
+        <div class="analogy">
+            <div class="analogy-title">⛏️ Think: A Gold Mine with Diminishing Returns</div>
+            <p style="margin: 0; color: var(--text-secondary);">Imagine a gold mine where every 4 years, the amount of gold you can extract is cut in half. Early miners got the most, but the total amount of gold that will ever be extracted is fixed. Eventually, you're mining dust — but by then, the scarcity makes even dust valuable.</p>
+        </div>
+
+        <h3>Halving Timeline</h3>
+        <div class="halving-timeline">
+            <div class="halving-event past">
+                <div class="halving-year">2009</div>
+                <div class="halving-details">
+                    <div class="halving-reward">50 BTC per block</div>
+                    <div style="font-size: 0.85rem; color: var(--text-secondary);">Genesis — Bitcoin launches</div>
+                </div>
+            </div>
+            <div class="halving-event past">
+                <div class="halving-year">2012</div>
+                <div class="halving-details">
+                    <div class="halving-reward">25 BTC per block</div>
+                    <div style="font-size: 0.85rem; color: var(--text-secondary);">First halving (Block 210,000)</div>
+                </div>
+            </div>
+            <div class="halving-event past">
+                <div class="halving-year">2016</div>
+                <div class="halving-details">
+                    <div class="halving-reward">12.5 BTC per block</div>
+                    <div style="font-size: 0.85rem; color: var(--text-secondary);">Second halving (Block 420,000)</div>
+                </div>
+            </div>
+            <div class="halving-event past">
+                <div class="halving-year">2020</div>
+                <div class="halving-details">
+                    <div class="halving-reward">6.25 BTC per block</div>
+                    <div style="font-size: 0.85rem; color: var(--text-secondary);">Third halving (Block 630,000)</div>
+                </div>
+            </div>
+            <div class="halving-event current">
+                <div class="halving-year">2024</div>
+                <div class="halving-details">
+                    <div class="halving-reward">3.125 BTC per block</div>
+                    <div style="font-size: 0.85rem; color: var(--text-secondary);">Fourth halving (Block 840,000) ← We are here</div>
+                </div>
+            </div>
+            <div class="halving-event future">
+                <div class="halving-year">~2028</div>
+                <div class="halving-details">
+                    <div class="halving-reward">1.5625 BTC per block</div>
+                    <div style="font-size: 0.85rem; color: var(--text-secondary);">Fifth halving (estimated)</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>Block Reward Over Time</h2>
+        <div class="chart-container">
+            <div class="bar-chart">
+                <div class="bar" style="height: 100%;">
+                    <span class="bar-value">50</span>
+                    <span class="bar-label">2009</span>
+                </div>
+                <div class="bar" style="height: 50%;">
+                    <span class="bar-value">25</span>
+                    <span class="bar-label">2012</span>
+                </div>
+                <div class="bar" style="height: 25%;">
+                    <span class="bar-value">12.5</span>
+                    <span class="bar-label">2016</span>
+                </div>
+                <div class="bar" style="height: 12.5%;">
+                    <span class="bar-value">6.25</span>
+                    <span class="bar-label">2020</span>
+                </div>
+                <div class="bar" style="height: 6.25%;">
+                    <span class="bar-value">3.125</span>
+                    <span class="bar-label">2024</span>
+                </div>
+                <div class="bar" style="height: 3.125%; background: var(--accent-purple);">
+                    <span class="bar-value">1.56</span>
+                    <span class="bar-label">2028</span>
+                </div>
+            </div>
+            <p style="text-align: center; margin-top: 35px; font-size: 0.85rem;">Block reward (BTC) by halving epoch</p>
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>Why Does This Matter?</h2>
+
+        <h3>Predictable Monetary Policy</h3>
+        <p>Unlike fiat currencies where central banks can print unlimited money, Bitcoin's supply schedule is known in advance for the next 120+ years. No surprises.</p>
+
+        <h3>Decreasing Inflation</h3>
+        <table>
+            <tr><th>Period</th><th>Annual Inflation</th></tr>
+            <tr><td>2009-2012</td><td>~25%+ (rapid early growth)</td></tr>
+            <tr><td>2012-2016</td><td>~9%</td></tr>
+            <tr><td>2016-2020</td><td>~4%</td></tr>
+            <tr><td>2020-2024</td><td>~1.8%</td></tr>
+            <tr><td>2024-2028</td><td>~0.9%</td></tr>
+        </table>
+
+        <div class="info-box">
+            <strong>After ~2140:</strong> The block reward reaches zero (less than 1 satoshi). Miners will be compensated entirely by transaction fees. By then, the fee market should be well-established.
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>What Enforces the 21 Million?</h2>
+
+        <h3>Not a promise — code.</h3>
+        <p>Every full node checks that each block follows the rules. If a miner tried to give themselves extra Bitcoin, their block would be rejected by every node on the network.</p>
+
+        <div class="success-box">
+            <strong>Could the limit be changed?</strong> Only if the vast majority of users, miners, developers, and businesses all agreed to run new software. This would require near-unanimous consensus across tens of thousands of independent actors with competing interests. It's theoretically possible but practically almost impossible — changing the supply would destroy the very property that makes Bitcoin valuable.
+        </div>
+
+        <h3>Lost Bitcoin</h3>
+        <p>An estimated 3-4 million Bitcoin are lost forever (lost keys, early coins, Satoshi's coins, etc.). This means the effective supply is even lower than 21 million.</p>
+    </div>
+</body>
+</html>

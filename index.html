@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Bitcoin Cryptography Explainer</title>
+    <title>Bitcoin Explained</title>
     <style>
         :root {
             --bg: #0d1117;
@@ -13,6 +13,8 @@
             --text-secondary: #8b949e;
             --orange: #f7931a;
             --blue: #58a6ff;
+            --green: #3fb950;
+            --purple: #a371f7;
         }
 
         * {
@@ -26,15 +28,13 @@
             background: var(--bg);
             color: var(--text);
             min-height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 20px;
+            padding: 40px 20px;
         }
 
         .container {
-            max-width: 800px;
+            max-width: 1000px;
             width: 100%;
+            margin: 0 auto;
         }
 
         h1 {
@@ -116,14 +116,69 @@
         .footer a:hover {
             text-decoration: underline;
         }
+
+        .section-title {
+            font-size: 1.5rem;
+            color: var(--orange);
+            margin: 50px 0 20px 0;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .section-title:first-of-type {
+            margin-top: 0;
+        }
+
+        .topic-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .topic-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 20px;
+            text-decoration: none;
+            color: inherit;
+            transition: transform 0.2s, border-color 0.2s;
+            display: block;
+        }
+
+        .topic-card:hover {
+            transform: translateY(-2px);
+            border-color: var(--blue);
+        }
+
+        .topic-card-title {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .topic-card-desc {
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            line-height: 1.5;
+        }
+
+        .main-cards-section {
+            margin-bottom: 60px;
+        }
     </style>
 </head>
 <body>
     <div class="container">
-        <h1>Bitcoin Cryptography Explainer</h1>
-        <p class="subtitle">Interactive teaching aids for understanding hash functions, key derivation, and HD wallets</p>
+        <h1>Bitcoin Explained</h1>
+        <p class="subtitle">Interactive guides for understanding Bitcoin — from basics to cryptography</p>
 
-        <div class="cards">
+        <h2 class="section-title">Cryptography Deep Dives</h2>
+        <div class="cards main-cards-section">
             <a href="bitcoin-crypto-kids.html" class="card">
                 <div class="card-header">
                     <span class="card-icon">🧒</span>
@@ -152,8 +207,76 @@
             </a>
         </div>
 
+        <h2 class="section-title">Transaction Mechanics</h2>
+        <div class="topic-grid">
+            <a href="utxos-and-change.html" class="topic-card">
+                <div class="topic-card-title">💰 UTXOs & Change</div>
+                <p class="topic-card-desc">Why Bitcoin works like cash, not bank accounts. Interactive spending demo.</p>
+            </a>
+            <a href="transaction-fees.html" class="topic-card">
+                <div class="topic-card-title">💸 Transaction Fees</div>
+                <p class="topic-card-desc">How fees work, fee estimation, and why size matters more than amount.</p>
+            </a>
+            <a href="mempool.html" class="topic-card">
+                <div class="topic-card-title">🚏 The Mempool</div>
+                <p class="topic-card-desc">Bitcoin's waiting room where transactions queue before being mined.</p>
+            </a>
+            <a href="confirmations.html" class="topic-card">
+                <div class="topic-card-title">✅ Confirmations</div>
+                <p class="topic-card-desc">Why we wait for confirmations and how finality works.</p>
+            </a>
+        </div>
+
+        <h2 class="section-title">Mining & Network</h2>
+        <div class="topic-grid">
+            <a href="mining.html" class="topic-card">
+                <div class="topic-card-title">⛏️ Mining as a Lottery</div>
+                <p class="topic-card-desc">How proof-of-work actually functions. Interactive mining demo.</p>
+            </a>
+            <a href="nodes-vs-miners.html" class="topic-card">
+                <div class="topic-card-title">🖥️ Nodes vs Miners</div>
+                <p class="topic-card-desc">Two different jobs that are often confused — and why running a node matters.</p>
+            </a>
+        </div>
+
+        <h2 class="section-title">Supply & Economics</h2>
+        <div class="topic-grid">
+            <a href="supply-and-halvings.html" class="topic-card">
+                <div class="topic-card-title">📊 21 Million & Halvings</div>
+                <p class="topic-card-desc">Bitcoin's fixed supply and predictable emission schedule.</p>
+            </a>
+            <a href="divisibility.html" class="topic-card">
+                <div class="topic-card-title">🔢 Satoshis & Divisibility</div>
+                <p class="topic-card-desc">"Bitcoin is too expensive" — no, you can buy fractions. Interactive converter.</p>
+            </a>
+        </div>
+
+        <h2 class="section-title">Wallets & Addresses</h2>
+        <div class="topic-grid">
+            <a href="address-types.html" class="topic-card">
+                <div class="topic-card-title">📬 Address Types</div>
+                <p class="topic-card-desc">Why addresses look different (1..., 3..., bc1q..., bc1p...) and which to use.</p>
+            </a>
+            <a href="self-custody.html" class="topic-card">
+                <div class="topic-card-title">🔐 Self-Custody</div>
+                <p class="topic-card-desc">"Not your keys, not your coins" — why holding your own Bitcoin matters.</p>
+            </a>
+            <a href="seed-phrases.html" class="topic-card">
+                <div class="topic-card-title">📝 Seed Phrases</div>
+                <p class="topic-card-desc">12 or 24 words that ARE your Bitcoin — understand them completely.</p>
+            </a>
+        </div>
+
+        <h2 class="section-title">Layer 2 & Scaling</h2>
+        <div class="topic-grid">
+            <a href="lightning.html" class="topic-card">
+                <div class="topic-card-title">⚡ Lightning Network</div>
+                <p class="topic-card-desc">Bitcoin's "Layer 2" for instant, cheap payments. Interactive channel demo.</p>
+            </a>
+        </div>
+
         <div class="footer">
-            <p>All versions feature interactive demos using real SHA-256 hashing.</p>
+            <p>All pages feature interactive demos and visual explanations.</p>
             <p style="margin-top: 10px;">Source on <a href="https://github.com/ordishs/bitcoin-crypto-explainer">GitHub</a></p>
         </div>
     </div>
